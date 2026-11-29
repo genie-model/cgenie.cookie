@@ -2159,6 +2159,12 @@ CONTAINS
              phys_ocnatm(ipoa_seaice,i,j)   = 0.0
              phys_ocnatm(ipoa_wspeed,i,j)   = 0.0
              phys_ocnatm(ipoa_mask_ocn,i,j) = 1.0
+             phys_ocnatm(ipoa_ocnD,i,j)     = phys_ocn(ipo_Dbot,i,j,goldstein_k1(i,j))
+             if (phys_ocnatm(ipoa_ocnD,i,j) >= par_data_save_ben_Dmin) then
+                phys_ocnatm(ipoa_mask_dsea,i,j) = 1.0
+             else
+                phys_ocnatm(ipoa_mask_shlf,i,j) = 1.0
+             end if
           END IF
        END DO
     END DO
@@ -2242,7 +2248,7 @@ CONTAINS
     ! local variables
     INTEGER::i,j
     integer::loc_len
-    integer::loc_n
+    integer::loc_n,loc_k1
     CHARACTER(len=255)::loc_filename
     ! set alt dir path string length
     loc_len = LEN_TRIM(par_pindir_name)
@@ -2250,6 +2256,7 @@ CONTAINS
     loc_n = 0
     DO i=1,n_i
        DO j=1,n_j
+          loc_k1 = goldstein_k1(i,j)
           loc_n = loc_n + 1
           vphys_ocnatm(loc_n)%i = i
           vphys_ocnatm(loc_n)%j = j
@@ -2261,10 +2268,12 @@ CONTAINS
           vphys_ocnatm(loc_n)%m(ipoa_dlon) = (360.0/n_i)
           vphys_ocnatm(loc_n)%m(ipoa_A)    = 2.0*const_pi*(const_rEarth**2)*(1.0/n_i)*(goldstein_sv(j) - goldstein_sv(j-1))
           vphys_ocnatm(loc_n)%m(ipoa_rA)   = 1.0/ vphys_ocnatm(loc_n)%m(ipoa_A)
-          IF (n_k >= goldstein_k1(i,j)) THEN
+          IF (n_k >= loc_k1) THEN
              vphys_ocnatm(loc_n)%m(ipoa_seaice)   = 0.0
              vphys_ocnatm(loc_n)%m(ipoa_wspeed)   = 0.0
              vphys_ocnatm(loc_n)%m(ipoa_mask_ocn) = 1.0
+             !!!vphys_ocnatm(loc_n)%m(ipoa_ocnD) = vphys_ocn(loc_n)%mk(ipo_Dbot,goldstein_k1(i,j))           
+             if (vphys_ocnatm(loc_n)%m(ipoa_ocnD) >= par_data_save_ben_Dmin) vphys_ocnatm(loc_n)%m(ipoa_mask_dsea) = 1.0
           END IF
        end do
     end do

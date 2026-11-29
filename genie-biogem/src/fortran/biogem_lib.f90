@@ -856,7 +856,7 @@ MODULE biogem_lib
   INTEGER,PARAMETER::n_k = inl1_ocn                            !
   ! misc arrays dimensions
   INTEGER,PARAMETER::n_phys_ocn                           = 24 ! number of ocean box physical descriptors
-  INTEGER,PARAMETER::n_phys_ocnatm                        = 29 ! number of ocean-atmosphere interface physical descriptors
+  INTEGER,PARAMETER::n_phys_ocnatm                        = 32 ! number of ocean-atmosphere interface physical descriptors
   INTEGER,PARAMETER::n_data_max     = 32767                    ! (maximum) number of (time series) data points (2^15 - 1)
   ! options arrays dimensions
   INTEGER,PARAMETER::n_opt_misc                           = 14 ! miscellaneous
@@ -935,6 +935,9 @@ MODULE biogem_lib
   INTEGER,PARAMETER::ipoa_albedo                          = 27   ! albedo
   INTEGER,PARAMETER::ipoa_albice                          = 28   ! sea-ice albedo
   INTEGER,PARAMETER::ipoa_albcl                           = 29   ! climatological albedo
+  INTEGER,PARAMETER::ipoa_ocnD                            = 30   ! seafloor depth (m)
+  INTEGER,PARAMETER::ipoa_mask_dsea                       = 31   ! deep seafloor mask
+  INTEGER,PARAMETER::ipoa_mask_shlf                       = 32   ! shallow seafloor (shelf) mask
   ! options - misc
   integer,parameter::iopt_misc_O2_equil                   = 07   ! force O2 equilibrium of ocean with atmosphere
   integer,parameter::iopt_misc_debugij                    = 10   ! debug - explicit reporting of (i,j) location in main loop
@@ -1092,7 +1095,10 @@ MODULE biogem_lib
        & 'MLD_k           ', &
        & 'albedo          ', &
        & 'albice          ', &
-       & 'albcl           ' /)
+       & 'albcl           ', &
+       & 'ocnD            ', &
+       & 'mask_dsea       ', &
+       & 'mask_shlf       ' /)
   ! diagnostics - biology
   CHARACTER(len=14),DIMENSION(n_diag_bio),PARAMETER::string_diag_bio = (/ &
        & 'dPO4          ', &
