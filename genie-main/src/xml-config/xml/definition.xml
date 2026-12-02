@@ -2011,6 +2011,10 @@
                         <value datatype="string">NONE</value>
                         <description>Name of 2D planetary albedo file</description>
                     </param>
+                    <param name="par_fwfmask_name">
+                        <value datatype="string">NONE</value>
+                        <description>Name of FwF basin mask</description>
+                    </param>
 		    <param name="lapse_rate">
 		         <value datatype="real">-6.5e-3</value>
 			 <description>lapse rate (K/km)</description>

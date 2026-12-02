@@ -183,6 +183,8 @@ cAJR filename for 2D planetary albedo
       character par_albedo2d_name*127
 cAJR zonal albedo array
       real albz(maxj)
+cAJR filename for FwF basin mask
+      character par_fwfmask_name*127
 
 c seasonal fields
       real uatml1(2,maxi,maxj,nmth+1)
@@ -280,6 +282,7 @@ c declare a namelist to store EMBM's initialisation vars
       NAMELIST /ini_embm_nml/par_orbit_oscgam,par_orbit_osctau0
       NAMELIST /ini_embm_nml/par_orbit_oscobl,par_orbit_osclonperi
       NAMELIST /ini_embm_nml/opt_delf2x_cesm,opt_co2ch4radfor
+      NAMELIST /ini_embm_nml/par_fwfmask_name
 
 c ------------------------------------------------------------ c
 c INITIALIZE VARIABLES
@@ -463,6 +466,10 @@ c     yearlen = 365.25
 c AR (18/01/08) : choice of whether seasonality enabled
       if (debug_init) print*,'seasonality enabled =',dosc
 
+c AR 
+      if (debug_init) print*,
+     & 'FwF mask file ',trim(par_fwfmask_name)
+      
 c AY (01/12/03) : previously in gseto.F ...
 c ----------------------------------------------------------------------
 
@@ -1303,112 +1310,108 @@ ccc read scaling factor for extra1a, extra1b, extra1c
 c     ==================================================================
 c     Set up FwF pattern
 c     ==================================================================
-c
+c     
 c     NOTE: extra1a,extra1b,extra1c in units of Sv (km3 s-1)
 c     these are divided by the area of each basin (m3)
 c     and then multiplied by 1E6 (km3 -> m3)
 c     => pmeadj in units of m3 s-1 m-2 => m s-1 freshwater flux
 c     UPDATE: pmeadjSv in units of Sv (10^6 m3 s-1) per grid point
-c             (but still scaled by scl_fwf)
-c
+c     (but still scaled by scl_fwf)
+c     
 c     ******************************************************************
-c
-c     test for P-E file
-      inquire(file=indir_name(1:lenin)//world(1:lenworld)//
-     &     '.pmeadjSv',exist=ioex)
-c$$$  &     '.pmeadj',exist=ioex)
-      if (ioex) then
-c
-c     *** READ FwF FROM FILE *******************************************
-c
-c     read file
-         if (debug_init) print *, 'reading in FwF file'
+c     
+      if (par_fwfmask_name.ne.'NONE' .AND. par_fwfmask_name.ne.'') then 
+c     
+c     *** CREATE pmeadj FROM FLUX MASK *********************************
+c     
+c     read in mask -- basin mask grid points are defined:
+c     3: Atlantic
+c     2: Pacific
+c     1: remaining ocean grid cells
+c     0: land
+         if (debug_init) print *, 'reading in basin mask file'
          call check_unit(13,__LINE__,__FILE__)
-         open(13,file=indir_name(1:lenin)//world(1:lenworld)//
-     &        '.pmeadjSv',iostat=ios)
-c$$$     &        '.pmeadj',iostat=ios)
+         open(13,file=indir_name(1:lenin)//
+     &        trim(par_fwfmask_name),iostat=ios)
          call check_iostat(ios,__LINE__,__FILE__)
          do j=jmax,1,-1
-            read(13,*,iostat=ios)(pmeadj(i,j),i=1,imax)
+            read(13,*,iostat=ios)(fmask(i,j),i=1,imax)
             call check_iostat(ios,__LINE__,__FILE__)
+            if (debug_init)
+     &           write(6,'(i4,66i3)')j,(fmask(i,j),i=1,imax)
          enddo
          close(13,iostat=ios)
-c     scale by scl_fwf
-c     and also convert units from Sv per grid point to m s-1
+         call check_iostat(ios,__LINE__,__FILE__)
+c     find total no. of Pac/Atl gridboxes
+         natl = 0
+         npac = 0
          do j=1,jmax
             do i=1,imax
-               pmeadj(i,j) = 1.0E6*scl_fwf*pmeadj(i,j)/asurf(j)
-c$$$               pmeadj(i,j) = scl_fwf*pmeadj(i,j)
+               if (fmask(i,j).eq.3) natl = natl + 1
+               if (fmask(i,j).eq.2) npac = npac + 1
             enddo
          enddo
-c
-c     ******************************************************************
-c
+c     create pmeadj array
+         do j=1,jmax
+            do i=1,imax
+               if (fmask(i,j).eq.3) then
+                  pmeadj(i,j) = -1.0E6*scl_fwf/real(natl)/asurf(j)
+               elseif (fmask(i,j).eq.2) then
+                  pmeadj(i,j) = 1.0E6*scl_fwf/real(npac)/asurf(j)
+               else                   
+                  pmeadj(i,j) = 0.
+               end if
+            enddo
+         enddo
+c     
       else
-c
-c     test for flux mask file
+c     
+c     test for P-E file
          inquire(file=indir_name(1:lenin)//world(1:lenworld)//
-     &        '.fmask',exist=ioex)
+     &        '.pmeadjSv',exist=ioex)
+c$$$  &     '.pmeadj',exist=ioex)
          if (ioex) then
-c
-c     *** CREATE pmeadj FROM FLUX MASK *********************************
-c
-c     read in mask
-c     basin mask: 3: Atlantic
-c                 2: Pacific
-c                 1: remaining ocean grid cells
-c                 0: land
-            if (debug_init) print *, 'reading in basin mask file'
+c     
+c     *** READ FwF FROM FILE *******************************************
+c     
+c     read file
+            if (debug_init) print *, 'reading in FwF file'
             call check_unit(13,__LINE__,__FILE__)
             open(13,file=indir_name(1:lenin)//world(1:lenworld)//
-     &           '.fmask',iostat=ios)
+     &           '.pmeadjSv',iostat=ios)
+c$$$  &        '.pmeadj',iostat=ios)
             call check_iostat(ios,__LINE__,__FILE__)
             do j=jmax,1,-1
-               read(13,*,iostat=ios)(fmask(i,j),i=1,imax)
+               read(13,*,iostat=ios)(pmeadj(i,j),i=1,imax)
                call check_iostat(ios,__LINE__,__FILE__)
-               if (debug_init) write(6,'(i4,66i3)')j,(fmask(i,j),i=1,imax)
             enddo
             close(13,iostat=ios)
-            call check_iostat(ios,__LINE__,__FILE__)
-c find total no. of Pac/Atl gridboxes
-            natl = 0
-            npac = 0
+c     scale by scl_fwf
+c     and also convert units from Sv per grid point to m s-1
             do j=1,jmax
                do i=1,imax
-                  if (fmask(i,j).eq.3) natl = natl + 1
-                  if (fmask(i,j).eq.2) npac = npac + 1
+                  pmeadj(i,j) = 1.0E6*scl_fwf*pmeadj(i,j)/asurf(j)
+c$$$  pmeadj(i,j) = scl_fwf*pmeadj(i,j)
                enddo
             enddo
-c create pmeadj array
-            do j=1,jmax
-               do i=1,imax
-                  if (fmask(i,j).eq.3) then
-                     pmeadj(i,j) = -1.0E6*scl_fwf/real(natl)/asurf(j)
-                  elseif (fmask(i,j).eq.2) then
-                     pmeadj(i,j) = 1.0E6*scl_fwf/real(npac)/asurf(j)
-                  else                   
-                     pmeadj(i,j) = 0.
-                  end if
-               enddo
-            enddo
-c
+c     
          else
-c
+c     
 c     *** DEFAULT ******************************************************
-c
+c     
 c     neither file exists => set FwF to zero
             do j=1,jmax
                do i=1,imax
                   pmeadj(i,j) = 0.
                enddo
             enddo
-c
+c     
 c     ******************************************************************
-c
+c     
          endif
-c
+c     
       endif
-c
+c     
 c     ******************************************************************
 c
 c$$$c     save a reconstructed copy of mpeadj field
