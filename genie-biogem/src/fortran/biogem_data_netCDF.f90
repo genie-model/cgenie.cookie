@@ -2745,47 +2745,44 @@ CONTAINS
           SELECT CASE (ocn_type(io))
           CASE (0)
              ! T,S
-             if (par_data_save_ben_Dmin > const_real_nullsmall .AND. ctrl_save_hidden_extra) then
+             if (par_data_save_ben_Dmin > const_real_nullsmall) then
                 call sub_adddef_netcdf(loc_iou, 3, 'ocn_dseafloor_'//trim(string_ocn(io)), &
                      & 'bottom-water (deep sea) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                 call sub_putvar2d('ocn_dseafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
                 call sub_adddef_netcdf(loc_iou, 3, 'ocn_sseafloor_'//trim(string_ocn(io)), &
                      & 'bottom-water (shelf) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                 call sub_putvar2d('ocn_sseafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_shf)
-             else
-                call sub_adddef_netcdf(loc_iou, 3, 'ocn_seafloor_'//trim(string_ocn(io)), &
-                     & 'bottom-water (global) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
-                call sub_putvar2d('ocn_seafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_sur)
              end if
+             call sub_adddef_netcdf(loc_iou, 3, 'ocn_seafloor_'//trim(string_ocn(io)), &
+                  & 'bottom-water (global) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
+             call sub_putvar2d('ocn_seafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_sur)
           CASE (1)
              ! bulk tracers
-             if (par_data_save_ben_Dmin > const_real_nullsmall .AND. ctrl_save_hidden_extra) then
+             if (par_data_save_ben_Dmin > const_real_nullsmall) then
                 call sub_adddef_netcdf(loc_iou, 3, 'ocn_dseafloor_'//trim(string_ocn(io)), &
                      & 'bottom-water (deep sea) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                 call sub_putvar2d('ocn_dseafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
                 call sub_adddef_netcdf(loc_iou, 3, 'ocn_sseafloor_'//trim(string_ocn(io)), &
                      & 'bottom-water (shelf) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                 call sub_putvar2d('ocn_sseafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_shf)
-             else
-                call sub_adddef_netcdf(loc_iou, 3, 'ocn_seafloor_'//trim(string_ocn(io)), &
-                     & 'bottom-water (global) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
-                call sub_putvar2d('ocn_seafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_sur)
              end if
+             call sub_adddef_netcdf(loc_iou, 3, 'ocn_seafloor_'//trim(string_ocn(io)), &
+                  & 'bottom-water (global) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
+             call sub_putvar2d('ocn_seafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_sur)
           CASE (n_itype_min:n_itype_max)
              ! isotopes
              If (ctrl_save_basic_proxies) then
-                if (par_data_save_ben_Dmin > const_real_nullsmall .AND. ctrl_save_hidden_extra) then
+                if (par_data_save_ben_Dmin > const_real_nullsmall) then
                    call sub_adddef_netcdf(loc_iou, 3, 'ocn_dseafloor_'//trim(string_ocn(io)), &
                         & 'bottom-water (deep sea) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                    call sub_putvar2d('ocn_dseafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
                    call sub_adddef_netcdf(loc_iou, 3, 'ocn_sseafloor_'//trim(string_ocn(io)), &
                         & 'bottom-water (shelf) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                    call sub_putvar2d('ocn_sseafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_shf)
-                else
-                   call sub_adddef_netcdf(loc_iou, 3, 'ocn_seafloor_'//trim(string_ocn(io)), &
-                        & 'bottom-water (global) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
-                   call sub_putvar2d('ocn_seafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_sur)
                 end if
+                call sub_adddef_netcdf(loc_iou, 3, 'ocn_seafloor_'//trim(string_ocn(io)), &
+                     & 'bottom-water (global) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
+                call sub_putvar2d('ocn_seafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_sur)
              end if
           end SELECT
        END DO
@@ -4331,18 +4328,17 @@ CONTAINS
           end SELECT
           SELECT CASE (ocn_type(io))
           CASE (0,1,n_itype_min:n_itype_max)
-             if (par_data_save_ben_Dmin > const_real_nullsmall .AND. ctrl_save_hidden_extra) then
+             if (par_data_save_ben_Dmin > const_real_nullsmall) then
                 call sub_adddef_netcdf(loc_iou, 3,'proxy_dsea_delta_'//trim(string_ocn(io)), &
                      & 'planktic-benthic (deep sea) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                 call sub_putvar2d('proxy_dsea_delta_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
                 call sub_adddef_netcdf(loc_iou, 3,'proxy_shlf_delta_'//trim(string_ocn(io)), &
                      & 'planktic-benthic (shelf) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                 call sub_putvar2d('proxy_shlf_delta_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
-             else
-                call sub_adddef_netcdf(loc_iou, 3,'proxy_delta_'//trim(string_ocn(io)), &
-                     & 'planktic-benthic difference '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
-                call sub_putvar2d('proxy_delta_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
              end if
+             call sub_adddef_netcdf(loc_iou, 3,'proxy_delta_'//trim(string_ocn(io)), &
+                  & 'planktic-benthic difference '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
+             call sub_putvar2d('proxy_delta_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
           end SELECT
        end if
     END DO
@@ -4865,18 +4861,17 @@ CONTAINS
           end DO
        end DO
        loc_unitsname = 'yrs'
-       if (par_data_save_ben_Dmin > const_real_nullsmall .AND. ctrl_save_hidden_extra) then
+       if (par_data_save_ben_Dmin > const_real_nullsmall) then
           call sub_adddef_netcdf(loc_iou,3,'climate_age_dseafloor','bottom-water (deep sea) ventilation age', &
                & trim(loc_unitsname),const_real_zero,const_real_zero)
           call sub_putvar2d('climate_age_dseafloor',loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
           call sub_adddef_netcdf(loc_iou,3,'climate_age_sseafloor','bottom-water (shelf) ventilation age', &
                & trim(loc_unitsname),const_real_zero,const_real_zero)
           call sub_putvar2d('climate_age_sseafloor',loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_shf)
-       else
-          call sub_adddef_netcdf(loc_iou,3,'climate_age_seafloor','bottom-water ventilation age', &
-               & trim(loc_unitsname),const_real_zero,const_real_zero)
-          call sub_putvar2d('climate_age_seafloor',loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_sur)
        end if
+       call sub_adddef_netcdf(loc_iou,3,'climate_age_seafloor','bottom-water ventilation age', &
+            & trim(loc_unitsname),const_real_zero,const_real_zero)
+       call sub_putvar2d('climate_age_seafloor',loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_sur)
     end if
     ! ---------------------------------------------------------------- !
     ! DENSITY
