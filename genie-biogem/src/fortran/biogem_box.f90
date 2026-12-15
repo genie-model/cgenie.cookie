@@ -3670,6 +3670,8 @@ CONTAINS
                           fldopz(k,2) = 0.
                       endif
                    else
+                      !the particle flux falling into the current grid box is composed of the particle flux falling in in the current time step
+                      !plus the particles that remain from the previous time step (the latter needs to be converted from concentration to flux)
                       fldpomz(kk+1,1) = fldpomz(kk+1,1)+loc_bio_part_OLD(is2l(is_POC),kk+1)*(1-loc_bio_part_OLD(is2l(is_POC_frac2),kk+1)) &
                       &  *diag_particle(idiag_part_smallPOC,dum_i,dum_j,kk)*conv_conc2flux*loc_bio_remin_layerratio !Divide fractions and convert to mol m-2 s-1
                       fldpomz(kk+1,2) = fldpomz(kk+1,2)+loc_bio_part_OLD(is2l(is_POC),kk+1)*(1-loc_bio_part_OLD(is2l(is_POC_frac2),kk+1)) &
@@ -5940,12 +5942,13 @@ CONTAINS
       real::zk,zkp1,zb,zbm1
       real::bgc_a1s(2),bgc_a2s(2)
       real::bgck_calcUp,bgck_calcLow
+      real::loc_u,loc_Si_eq,loc_SiO2,k_opal_old
 
       zk = phys_ocn(ipo_Dmid,i,j,k)
       zkp1 = phys_ocn(ipo_Dmid,i,j,k+1)
       zb = phys_ocn(ipo_Dbot,i,j,k+1)
       zbm1 = phys_ocn(ipo_Dbot,i,j,k)
-      T_up = ocn(io_T,i,j,k)-273.15
+      T_up = ocn(io_T,i,j,k)-const_zeroC
       !$              + (ocn(io_T,dum_i,dum_j,kk) - ocn(io_T,dum_i,dum_j,kk+1))
       !$              /(zk-zkp1)*(zb - zkp1)
       !$O2_up = ocn(io_O2,i,j,k)
@@ -5966,6 +5969,7 @@ CONTAINS
       rho_up = phys_ocn(ipo_rho,i,j,k)*1000./100**3 !convert to g cm-3 
       !$              + (phys_ocn(ipo_rho,dum_i,dum_j,kk) - phys_ocn(ipo_rho,dum_i,dum_j,kk+1))
       !$              /(zk-zkp1)*(zb - zkp1)
+      loc_SiO2  = ocn(io_SiO2,i,j,k)
       T_zero = max(0.0, T_up)
       !Seawater viscosity in g/cm/s
       A = 1.541 + 1.998*0.01*T_zero - 9.52*0.00001*T_zero**2
@@ -5988,8 +5992,14 @@ CONTAINS
       ! Determine net respiration rate
       k_POC = k_POC_aerob*fox + k_POC_anaerob*(1-fox)
       k_poc_star = k_POC*exp(aE*(T_up-remin_Tref))
-      k_poc_star_frac2 = par_bio_remin_POC_K2/conv_yr_s*exp(-par_bio_remin_POC_Ea2/(const_R_SI*(T_up+273.15)))
-      k_opal = 1.32e16*exp(-11481./(T_up+273.15))/(24.*60*60)
+      k_poc_star_frac2 = par_bio_remin_POC_K2/conv_yr_s*exp(-par_bio_remin_POC_Ea2/(const_R_SI*(T_up+const_zeroC)))
+      ! calculate opal equilibrium H4SiO4 saturation concentration
+      loc_Si_eq = conv_umol_mol*10.0**(6.44 - 968.0/(T_up+const_zeroC))
+      ! calculate degree of opal undersatruation
+      loc_u = (loc_Si_eq - loc_SiO2)/loc_Si_eq
+      IF (loc_u > const_real_one)       loc_u = 1.0
+      IF (loc_u < const_real_nullsmall) loc_u = 0.0
+      k_opal_old = 1.32e16*exp(-11481./(T_up+const_zeroC))/(24.*60*60)
 
   !   Loop over small and large particle types, density in [g/cm**3]
       do l=1,2
@@ -6080,7 +6090,16 @@ CONTAINS
             oaragz(l) = (faragz(l)+kfrag_Arag(l)) / (1.+(Rres_arag)*rt)
          endif
 !        opal fluxes
-         oopz(l) = (fopz(l)+kfrag_opal(l))/(1.+(k_opal)*rt) 
+         k_opal = 1-exp(                                  &
+                & -rt*par_bio_remin_opal_K/conv_yr_s*                &
+                & (1.0/0.71)*                                                     &
+                & (                                                               &
+                &   (0.16*(1.0 + T_up/15.0)*loc_u) +             &
+                &   (0.55*((1.0 + T_up/400.0)**4.0*loc_u)**9.25) &
+                & )                                                               &
+                & )
+         if (k_opal > const_real_one) k_opal = 1.0
+         oopz(l) = (fopz(l)+kfrag_opal(l))/(1.+(k_opal)) 
 !        dust fluxes
          odustz(l) = fdustz(l)
       enddo
