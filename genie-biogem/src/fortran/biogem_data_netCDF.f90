@@ -2638,9 +2638,9 @@ CONTAINS
     loc_ntrec = ncout2d_ntrec
     loc_ij(:,:) = 0.0   
     loc_mask_sur(:,:) = phys_ocnatm(ipoa_mask_ocn,:,:)
-    loc_mask_sed(:,:) = phys_ocn(ipo_mask_ocn,:,:,n_k)
-    loc_mask_ben(:,:) = phys_ocnatm(ipoa_mask_dsea,:,:)
-    loc_mask_shf(:,:) = phys_ocnatm(ipoa_mask_shlf,:,:)
+    loc_mask_ben(:,:) = phys_ocnatm(ipoa_mask_aby,:,:)
+    loc_mask_shf(:,:) = phys_ocnatm(ipoa_mask_shf,:,:)
+    loc_mask_sed(:,:) = phys_ocnatm(ipoa_mask_ocn,:,:)
     ! ---------------------------------------------------------------- !
     ! ocean surface tracer properties
     ! ---------------------------------------------------------------- !
@@ -2745,7 +2745,7 @@ CONTAINS
           SELECT CASE (ocn_type(io))
           CASE (0)
              ! T,S
-             if (par_data_save_ben_Dmin > const_real_nullsmall) then
+             if (par_data_save_aby_Dmin > const_real_nullsmall) then
                 call sub_adddef_netcdf(loc_iou, 3, 'ocn_dseafloor_'//trim(string_ocn(io)), &
                      & 'bottom-water (deep sea) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                 call sub_putvar2d('ocn_dseafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
@@ -2758,7 +2758,7 @@ CONTAINS
              call sub_putvar2d('ocn_seafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_sur)
           CASE (1)
              ! bulk tracers
-             if (par_data_save_ben_Dmin > const_real_nullsmall) then
+             if (par_data_save_aby_Dmin > const_real_nullsmall) then
                 call sub_adddef_netcdf(loc_iou, 3, 'ocn_dseafloor_'//trim(string_ocn(io)), &
                      & 'bottom-water (deep sea) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                 call sub_putvar2d('ocn_dseafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
@@ -2772,7 +2772,7 @@ CONTAINS
           CASE (n_itype_min:n_itype_max)
              ! isotopes
              If (ctrl_save_basic_proxies) then
-                if (par_data_save_ben_Dmin > const_real_nullsmall) then
+                if (par_data_save_aby_Dmin > const_real_nullsmall) then
                    call sub_adddef_netcdf(loc_iou, 3, 'ocn_dseafloor_'//trim(string_ocn(io)), &
                         & 'bottom-water (deep sea) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                    call sub_putvar2d('ocn_dseafloor_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
@@ -4278,9 +4278,9 @@ CONTAINS
     loc_ntrec = ncout2d_ntrec
     loc_ij(:,:)        = 0.0
     loc_mask_sur(:,:) = phys_ocnatm(ipoa_mask_ocn,:,:)
-    loc_mask_sed(:,:) = phys_ocn(ipo_mask_ocn,:,:,n_k)
-    loc_mask_ben(:,:) = phys_ocnatm(ipoa_mask_dsea,:,:)
-    loc_mask_shf(:,:) = phys_ocnatm(ipoa_mask_shlf,:,:)
+    loc_mask_sed(:,:) = phys_ocnatm(ipoa_mask_ocn,:,:)
+    loc_mask_ben(:,:) = phys_ocnatm(ipoa_mask_aby,:,:)
+    loc_mask_shf(:,:) = phys_ocnatm(ipoa_mask_shf,:,:)
     ! ---------------------------------------------------------------- !
     ! save planktic-benthic difference
     ! ---------------------------------------------------------------- !
@@ -4328,7 +4328,7 @@ CONTAINS
           end SELECT
           SELECT CASE (ocn_type(io))
           CASE (0,1,n_itype_min:n_itype_max)
-             if (par_data_save_ben_Dmin > const_real_nullsmall) then
+             if (par_data_save_aby_Dmin > const_real_nullsmall) then
                 call sub_adddef_netcdf(loc_iou, 3,'proxy_dsea_delta_'//trim(string_ocn(io)), &
                      & 'planktic-benthic (deep sea) '//trim(string_ocn(io)), trim(loc_unitsname),const_real_zero,const_real_zero)
                 call sub_putvar2d('proxy_dsea_delta_'//trim(string_ocn(io)),loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)
@@ -4410,8 +4410,8 @@ CONTAINS
     loc_ntrec = ncout2d_ntrec
     loc_ij(:,:) = 0.0   
     loc_mask_surf(:,:) = phys_ocnatm(ipoa_mask_ocn,:,:)
-    loc_sed_mask(:,:)  = phys_ocn(ipo_mask_ocn,:,:,n_k)
-    loc_mask_ben(:,:)  = phys_ocnatm(ipoa_mask_dsea,:,:)
+    loc_mask_ben(:,:)  = phys_ocnatm(ipoa_mask_ocn,:,:)
+    loc_sed_mask(:,:)  = phys_ocnatm(ipoa_mask_ocn,:,:)
     ! ---------------------------------------------------------------- !
     ! Cd particulate surface ocean export trace metal ratios
     ! ---------------------------------------------------------------- !
@@ -4641,19 +4641,19 @@ CONTAINS
     loc_ij(:,:) = phys_ocnatm(ipoa_mask_ocn,:,:)
     call sub_adddef_netcdf(loc_iou,3,trim(loc_shortname),trim(loc_longname),trim(loc_unitsname),const_real_zero,const_real_zero)
     call sub_putvar2d(trim(loc_shortname),loc_iou,n_i,n_j,loc_ntrec,loc_ij(:,:),loc_mask_surf_ALL)
-    if (par_data_save_ben_Dmin > const_real_nullsmall) then
+    if (par_data_save_aby_Dmin > const_real_nullsmall) then
        ! deep seafloor mask
        loc_unitsname = 'm'
        loc_shortname = '2Dgrid_mask_dseafloor'
-       loc_longname  = 'mask for the deep (>='//fun_conv_num_char_n(4,int(par_data_save_ben_Dmin)) //' m) seafloor (== 1)'
-       loc_ij(:,:) = phys_ocnatm(ipoa_mask_dsea,:,:)
+       loc_longname  = 'mask for the deep (>='//fun_conv_num_char_n(4,int(par_data_save_aby_Dmin)) //' m) seafloor (== 1)'
+       loc_ij(:,:) = phys_ocnatm(ipoa_mask_aby,:,:)
        call sub_adddef_netcdf(loc_iou,3,trim(loc_shortname),trim(loc_longname),trim(loc_unitsname),const_real_zero,const_real_zero)
        call sub_putvar2d(trim(loc_shortname),loc_iou,n_i,n_j,loc_ntrec,loc_ij(:,:),loc_mask_surf)
        ! shelf mask
        loc_unitsname = 'm'
        loc_shortname = '2Dgrid_mask_sseafloor'
-       loc_longname  = 'mask for the shallow (<'//fun_conv_num_char_n(4,int(par_data_save_ben_Dmin)) //' m) seafloor (== 1)'
-       loc_ij(:,:) = phys_ocnatm(ipoa_mask_shlf,:,:)
+       loc_longname  = 'mask for the shallow (<'//fun_conv_num_char_n(4,int(par_data_save_aby_Dmin)) //' m) seafloor (== 1)'
+       loc_ij(:,:) = phys_ocnatm(ipoa_mask_shf,:,:)
        call sub_adddef_netcdf(loc_iou,3,trim(loc_shortname),trim(loc_longname),trim(loc_unitsname),const_real_zero,const_real_zero)
        call sub_putvar2d(trim(loc_shortname),loc_iou,n_i,n_j,loc_ntrec,loc_ij(:,:),loc_mask_surf)
     end if
@@ -4690,8 +4690,8 @@ CONTAINS
     loc_ntrec = ncout2d_ntrec
     loc_mask_sur(:,:)     = phys_ocnatm(ipoa_mask_ocn,:,:)
     loc_mask_sur_ALL(:,:) = const_real_one
-    loc_mask_ben(:,:)     = phys_ocnatm(ipoa_mask_dsea,:,:)
-    loc_mask_shf(:,:)     = phys_ocnatm(ipoa_mask_shlf,:,:)
+    loc_mask_ben(:,:)     = phys_ocnatm(ipoa_mask_aby,:,:)
+    loc_mask_shf(:,:)     = phys_ocnatm(ipoa_mask_shf,:,:)
     loc_tmp_jk(:,:)    = 0.0
     loc_tmp_ij(:,:)    = 0.0
     ! ---------------------------------------------------------------- !
@@ -4861,7 +4861,7 @@ CONTAINS
           end DO
        end DO
        loc_unitsname = 'yrs'
-       if (par_data_save_ben_Dmin > const_real_nullsmall) then
+       if (par_data_save_aby_Dmin > const_real_nullsmall) then
           call sub_adddef_netcdf(loc_iou,3,'climate_age_dseafloor','bottom-water (deep sea) ventilation age', &
                & trim(loc_unitsname),const_real_zero,const_real_zero)
           call sub_putvar2d('climate_age_dseafloor',loc_iou,n_i,n_j,loc_ntrec,loc_ij,loc_mask_ben)

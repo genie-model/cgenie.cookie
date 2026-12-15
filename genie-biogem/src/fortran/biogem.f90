@@ -4018,17 +4018,17 @@ SUBROUTINE diag_biogem_timeseries( &
   REAL,DIMENSION(n_atm,n_i,n_j)::locij_focnatm                   ! local ocn->atm flux (atm tracer currency) (mol yr-1)
   REAL,DIMENSION(n_sed,n_i,n_j)::locij_focnsed                   ! local ocn->sed change (sed tracer currency) (mol)
   REAL,DIMENSION(n_ocn,n_i,n_j)::locij_fsedocn                   ! local sed->ocean change (ocn tracer currency) (mol)
-  REAL,DIMENSION(n_ocn,n_i,n_j)::locij_ocn_ben,locij_ocn_shf     ! local benthic (/shelf) ocean composition
-  REAL,DIMENSION(n_i,n_j)::locij_mask_ben,locij_mask_shf         ! benthic (/shelf) save mask
+  REAL,DIMENSION(n_ocn,n_i,n_j)::locij_ocn
+  REAL,DIMENSION(n_i,n_j)::locij_mask,locij_mask_ben,locij_mask_aby,locij_mask_shf
   real::loc_ocn_tot_M                                            !
   real::loc_ocn_rtot_M                                           !
   real::loc_ocn_tot_A,loc_opn_tot_A,loc_ocnatm_tot_A             !
   real::loc_ocn_rtot_A,loc_opn_rtot_A,loc_ocnatm_rtot_A          !
-  real::loc_ocnsed_tot_A,loc_ocnsed_tot_A_ben,loc_ocnsed_tot_A_shf
-  real::loc_ocnsed_rtot_A,loc_ocnsed_rtot_A_ben,loc_ocnsed_rtot_A_shf
-  real::loc_tot_A,loc_tot_A_ben,loc_tot_A_shf 
+  real::loc_tot_A,loc_ben_tot_A,loc_aby_tot_A,loc_shf_tot_A
+  real::loc_rtot_A,loc_ben_rtot_A,loc_aby_rtot_A,loc_shf_rtot_A
   real::loc_tot_EP                                               !
-  real::loc_sig,loc_sig_ben,loc_sig_shf                          !
+  real::loc_A,loc_A_ben,loc_A_aby,loc_A_shf                      !
+  real::loc_sig,loc_sig_ben,loc_sig_aby,loc_sig_shf              !
   REAL,DIMENSION(2)::loc_opsia_minmax,loc_opsip_minmax           !
   real::loc_opsi_D                                !
 
@@ -4038,19 +4038,18 @@ SUBROUTINE diag_biogem_timeseries( &
   ! ------------------------------------------------------------------ !
   ! INITIALIZE LOCAL VARIABLES
   ! ------------------------------------------------------------------ ! 
-  loc_opsi(:,:)        = 0.0;
-  loc_zpsi(:,:)        = 0.0;
-  loc_opsia(:,:)       = 0.0;
-  loc_opsip(:,:)       = 0.0;
-  locij_focnatm(:,:,:) = 0.0;
-  locij_focnsed(:,:,:) = 0.0;
-  locij_fsedocn(:,:,:) = 0.0;
-  locij_ocn_ben(:,:,:) = 0.0;
-  locij_ocn_shf(:,:,:) = 0.0;
-  locij_mask_ben(:,:)  = 0.0;
-  locij_mask_shf(:,:)  = 0.0;
-    
-  ! update time slice data
+  loc_opsi(:,:)        = 0.0
+  loc_zpsi(:,:)        = 0.0
+  loc_opsia(:,:)       = 0.0
+  loc_opsip(:,:)       = 0.0
+  locij_focnatm(:,:,:) = 0.0
+  locij_focnsed(:,:,:) = 0.0
+  locij_fsedocn(:,:,:) = 0.0
+  locij_ocn(:,:,:)     = 0.0
+  locij_mask_ben(:,:)  = phys_ocnatm(ipoa_mask_ocn,:,:)
+  locij_mask_aby(:,:)  = phys_ocnatm(ipoa_mask_aby,:,:)
+  locij_mask_shf(:,:)  = phys_ocnatm(ipoa_mask_shf,:,:)
+  ! ---------------------------------------------------------- ! update time slice data
   ! NOTE: carried out only when the local (BioGeM) time falls between a selected time slice time plus integration time,
   !       and the time slice time itself
   ! NOTE: do not construct and save a time slice if <par_data_save_timeslice_i> == 0,
@@ -4062,8 +4061,7 @@ SUBROUTINE diag_biogem_timeseries( &
   loc_dtyr = loc_dts/conv_yr_s
   ! update status of 'end'
   par_misc_t_endseries = .false.
-
-  ! find lagest k value deeper than a specifed depth
+  ! ---------------------------------------------------------- ! find lagest k value deeper than a specifed depth
   ! NOTE: upper depth layer edges are the MOC centers
   !       top of layer k = SUM(goldstein_dsc*goldstein_dz(k+1:n_k)), so need to account for k = n_k (depth = 0.0)
   ! NOTE: par_data_save_opsi_minD is a prescribed minimum depth for determining the min and max values
@@ -4120,12 +4118,26 @@ SUBROUTINE diag_biogem_timeseries( &
            else
               loc_opn_rtot_A = 0.0
            end if
-           ! total ocean-sediment interface area
-           loc_ocnsed_tot_A = sum(phys_ocn(ipo_A,:,:,n_k))
-           if (loc_ocnsed_tot_A > const_real_nullsmall) then
-              loc_ocnsed_rtot_A = 1.0/loc_ocnsed_tot_A
+           ! benthic mask area
+           loc_ben_tot_A = sum(locij_mask_ben(:,:)**phys_ocn(ipo_A,:,:,n_k))
+           if (loc_ben_tot_A > const_real_nullsmall) then
+              loc_ben_rtot_A = 1.0/loc_ben_tot_A
            else
-              loc_ocnsed_rtot_A = 0.0
+              loc_ben_rtot_A = 0.0
+           end if
+           ! abyssal mask area
+           loc_aby_tot_A = sum(locij_mask_aby(:,:)**phys_ocn(ipo_A,:,:,n_k))
+           if (loc_aby_tot_A > const_real_nullsmall) then
+              loc_aby_rtot_A = 1.0/loc_aby_tot_A
+           else
+              loc_aby_rtot_A = 0.0
+           end if
+           ! shelf mask area
+           loc_shf_tot_A = sum(locij_mask_shf(:,:)**phys_ocn(ipo_A,:,:,n_k))
+           if (loc_shf_tot_A > const_real_nullsmall) then
+              loc_shf_rtot_A = 1.0/loc_shf_tot_A
+           else
+              loc_shf_rtot_A = 0.0
            end if
            ! reconstruct local interface fluxes
            ! also: benthic mask
@@ -4159,42 +4171,12 @@ SUBROUTINE diag_biogem_timeseries( &
                        io = conv_iselected_io(l)
                        locij_fsedocn(io,i,j) = loc_dts*phys_ocn(ipo_A,i,j,loc_k1)*dum_sfxocn1(io,i,j)
                     end do
-                    ! interface (extended for 'shelf' mask == all seafloor which is not 'benthic')
-                    if (phys_ocn(ipo_Dbot,i,j,loc_k1) > par_data_save_ben_Dmin) then
-                       locij_mask_ben(i,j) = 1.0
-                       locij_mask_shf(i,j) = 0.0
-                       DO l=1,n_l_ocn
-                          io = conv_iselected_io(l)
-                          locij_ocn_ben(io,i,j) = ocn(io,i,j,loc_k1)
-                          locij_ocn_shf(io,i,j) = 0.0
-                       end do
-                    else
-                       locij_mask_ben(i,j)  = 0.0
-                       locij_mask_shf(i,j)  = 1.0
-                       DO l=1,n_l_ocn
-                          io = conv_iselected_io(l)
-                          locij_ocn_ben(io,i,j) = 0.0
-                          locij_ocn_shf(io,i,j) = ocn(io,i,j,loc_k1)
-                       end do
-                    end if
+                    ! create seafloor tracer array
+                    locij_ocn(:,i,j) = ocn(:,i,j,loc_k1)
                  end IF
               end DO
            end DO
-           ! benthic mask area
-           loc_ocnsed_tot_A_ben = sum(locij_mask_ben(:,:)*phys_ocn(ipo_A,:,:,n_k))
-           if (loc_ocnsed_tot_A_ben > const_real_nullsmall) then
-              loc_ocnsed_rtot_A_ben = 1.0/loc_ocnsed_tot_A_ben
-           else
-              loc_ocnsed_rtot_A_ben = 0.0
-           end if
-           ! benthic (shelf) mask area
-           loc_ocnsed_tot_A_shf = sum(locij_mask_shf(:,:)*phys_ocn(ipo_A,:,:,n_k))
-           if (loc_ocnsed_tot_A_shf > const_real_nullsmall) then
-              loc_ocnsed_rtot_A_shf = 1.0/loc_ocnsed_tot_A_shf
-           else
-              loc_ocnsed_rtot_A_shf = 0.0
-           end if
-           ! update signal-averaging ingetrated tracers
+           ! update signal-averaging integrated tracers
            ! NOTE: mass-weight ocean tracers, and surface area-weight atmospheric tracers
            ! NOTE: for sea surface (_sur) tracer values weight by fractional ice-free cover
            ! NOTE: for core-top sediment properties filter out grid points with no solid material from isotopic value averaging
@@ -4246,20 +4228,29 @@ SUBROUTINE diag_biogem_timeseries( &
                       & loc_dtyr*SUM(locij_focnatm(ia,:,:))
               END DO
            end if
+           ! ------------------------------------------------- ! seafloor depositional flux
+           ! NOTE: locij_focnsed in units of (mol per time-step)
            IF (flag_sedgem .AND. (ctrl_save_hidden_interfacefluxes .OR. ctrl_save_basic_reservoirs)) THEN
               DO l=1,n_l_sed
                  is = conv_iselected_is(l)
-                 int_focnsed_sig(is) = int_focnsed_sig(is) + &
-                      & SUM(locij_focnsed(is,:,:))
+                 int_focnsed_sig(is) = int_focnsed_sig(is) + SUM(phys_ocnatm(ipoa_mask_ocn,:,:)*locij_focnsed(is,:,:))
+                 int_focnsed_ben_sig(is) = int_focnsed_ben_sig(is) + SUM(locij_mask_ben(:,:)*locij_focnsed(is,:,:))
+                 int_focnsed_aby_sig(is) = int_focnsed_aby_sig(is) + SUM(locij_mask_aby(:,:)*locij_focnsed(is,:,:))
+                 int_focnsed_shf_sig(is) = int_focnsed_shf_sig(is) + SUM(locij_mask_shf(:,:)*locij_focnsed(is,:,:))
               END DO
            end if
+           ! ------------------------------------------------- ! sediment efflux
+           ! NOTE: locij_focnsed in units of (mol per time-step)
            IF (flag_sedgem .AND. (ctrl_save_hidden_interfacefluxes .OR. ctrl_save_basic_reservoirs)) THEN
               DO l=1,n_l_ocn
                  io = conv_iselected_io(l)
-                 int_fsedocn_sig(io) = int_fsedocn_sig(io) + loc_dts*&
-                      & SUM(phys_ocn(ipo_A,:,:,n_k)*dum_sfxocn1(io,:,:))
+                 int_fsedocn_sig(io) = int_fsedocn_sig(io) + SUM(phys_ocnatm(ipoa_mask_ocn,:,:)*locij_fsedocn(io,:,:))
+                 int_fsedocn_ben_sig(io) = int_fsedocn_ben_sig(io) + SUM(locij_mask_ben(:,:)*locij_fsedocn(io,:,:))
+                 int_fsedocn_aby_sig(io) = int_fsedocn_aby_sig(io) + SUM(locij_mask_aby(:,:)*locij_fsedocn(io,:,:))
+                 int_fsedocn_shf_sig(io) = int_fsedocn_shf_sig(io) + SUM(locij_mask_shf(:,:)*locij_fsedocn(io,:,:))
               END DO
            end if
+           ! ------------------------------------------------- ! ocean surface tracers
            IF (ctrl_save_hidden_climate .OR. ctrl_save_basic_reservoirs) THEN
               DO l=1,n_l_ocn
                  io = conv_iselected_io(l)
@@ -4280,6 +4271,7 @@ SUBROUTINE diag_biogem_timeseries( &
                  end DO
               END if
            end if
+           ! ------------------------------------------------- ! surface carbchem
            IF (ctrl_save_basic_geochemistry) THEN
               DO ic=1,n_carb
                  int_carb_sur_sig(ic) = int_carb_sur_sig(ic) + loc_dtyr*&
@@ -4288,28 +4280,27 @@ SUBROUTINE diag_biogem_timeseries( &
                       & SUM((1.0 - phys_ocnatm(ipoa_seaice,:,:))*phys_ocn(ipo_A,:,:,n_k)*carb(ic,:,:,n_k))*loc_opn_rtot_A
               END DO
            end if
+           ! ------------------------------------------------- ! seafloor tracers + age
            IF (ctrl_save_hidden_climate .OR. ctrl_save_basic_reservoirs) THEN
               DO l=1,n_l_ocn
                  io = conv_iselected_io(l)
-                 int_ocn_ben_sig(io) = int_ocn_ben_sig(io) + loc_dtyr*loc_ocnsed_rtot_A_ben*&
-                      & SUM(locij_mask_ben(:,:)*phys_ocn(ipo_A,:,:,n_k)*locij_ocn_ben(io,:,:))
-                 int_ocn_shf_sig(io) = int_ocn_shf_sig(io) + loc_dtyr*loc_ocnsed_rtot_A_shf*&
-                      & SUM(locij_mask_shf(:,:)*phys_ocn(ipo_A,:,:,n_k)*locij_ocn_shf(io,:,:))
+                 int_ocn_ben_sig(io) = int_ocn_ben_sig(io) + loc_dtyr*loc_ben_rtot_A*&
+                      & SUM(locij_mask_ben(:,:)*phys_ocnatm(ipoa_A,:,:)*locij_ocn(io,:,:))
+                 int_ocn_aby_sig(io) = int_ocn_aby_sig(io) + loc_dtyr*loc_aby_rtot_A*&
+                      & SUM(locij_mask_aby(:,:)*phys_ocnatm(ipoa_A,:,:)*locij_ocn(io,:,:))
+                 int_ocn_shf_sig(io) = int_ocn_shf_sig(io) + loc_dtyr*loc_shf_rtot_A*&
+                      & SUM(locij_mask_shf(:,:)*phys_ocnatm(ipoa_A,:,:)*locij_ocn(io,:,:))
               END DO
               IF (ctrl_force_ocn_age) THEN
-                 DO i=1,n_i
-                    DO j=1,n_j
-                       loc_k1 = goldstein_k1(i,j)
-                       IF (n_k >= loc_k1) THEN
-                          int_misc_age_ben_sig = int_misc_age_ben_sig + loc_dtyr*loc_ocnsed_rtot_A_ben*locij_mask_ben(i,j)*&
-                               & phys_ocn(ipo_A,i,j,n_k)*locij_ocn_ben(io_colr,i,j)
-                          int_misc_age_shf_sig = int_misc_age_shf_sig + loc_dtyr*loc_ocnsed_rtot_A_shf*locij_mask_shf(i,j)*&
-                               & phys_ocn(ipo_A,i,j,n_k)*locij_ocn_shf(io_colr,i,j)
-                       end IF
-                    end DO
-                 end DO
+                 int_misc_age_ben_sig = int_misc_age_ben_sig + loc_dtyr*loc_ben_rtot_A*&
+                      & SUM(locij_mask_ben(:,:)*phys_ocnatm(ipoa_A,:,:)*locij_ocn(io_colr,:,:))
+                 int_misc_age_aby_sig = int_misc_age_aby_sig + loc_dtyr*loc_aby_rtot_A*&
+                      & SUM(locij_mask_aby(:,:)*phys_ocnatm(ipoa_A,:,:)*locij_ocn(io_colr,:,:))
+                 int_misc_age_shf_sig = int_misc_age_shf_sig + loc_dtyr*loc_shf_rtot_A*&
+                      & SUM(locij_mask_shf(:,:)*phys_ocnatm(ipoa_A,:,:)*locij_ocn(io_colr,:,:))
               END if
            end if
+           ! ------------------------------------------------- ! climate/physics
            IF (ctrl_save_hidden_climate) THEN
               ! record GEMlite phase
               if (dum_gemlite) int_misc_gemlite_sig = int_misc_gemlite_sig + loc_dtyr
@@ -4377,17 +4368,17 @@ SUBROUTINE diag_biogem_timeseries( &
                       & sum(phys_ocnatm(ipoa_A,:,par_sig_j_S))
               end if
            end if
-           ! calcualte mean global sediment properties
-           ! do not bother splitting isotopic properties into deep and shallow benthic
-           ! NOTE: for isotopic properties, set thresholds for including sediments in the global mean
-           !       (to avoid possible NaNs or non-sensicle values associated with vanishigly small bulk abundances):
+           ! ------------------------------------------------- ! mean global sediment properties
+           ! NOTE: loc_A, loc_A_ben, loc_A_aby, loc_A_shf are temp variables for adjusting seafloor area to exclude low wt% sediments (for calculating mean delta)
+           ! NOTE: for isotopic properties, thresholds are set for including sediments in the global mean
+           !       (to avoid possible NaNs or implausible values associated with vanishigly small bulk abundances), which previously were:
            !        0.1% for wt% POM
            !       10.0% for wt% CaCO3
            !        1.0% for wt% opal
            !        0.1% for wt% det
+           !        BUT now are par_sed_save_wtpct_min
            ! NOTE: isotopic properties are already as per mil (rather than isotopic weight percent)
-           ! NOTE: deep == ben
-           !       neri == shf
+           ! NOTE: isotopic properties are NOT currently weighted (e.g., by wt% or CAR) other than by grid-point area
            IF (flag_sedgem .AND. ctrl_save_basic_reservoirs) THEN
               DO l=1,n_l_sed
                  is = conv_iselected_is(l)
@@ -4395,57 +4386,39 @@ SUBROUTINE diag_biogem_timeseries( &
                  CASE (par_sed_type_bio,par_sed_type_abio, &
                       & par_sed_type_POM,par_sed_type_CaCO3,par_sed_type_opal,par_sed_type_det, &
                       & par_sed_type_scavenged)
-                    loc_sig = SUM(phys_ocn(ipo_A,:,:,n_k)*dum_sfcsed1(is,:,:))
-                    loc_tot_A = loc_ocnsed_tot_A
-                    loc_sig_ben = SUM(locij_mask_ben*phys_ocn(ipo_A,:,:,n_k)*dum_sfcsed1(is,:,:))
-                    loc_tot_A_ben = loc_ocnsed_tot_A_ben
-                    loc_sig_shf = SUM(locij_mask_shf*phys_ocn(ipo_A,:,:,n_k)*dum_sfcsed1(is,:,:))
-                    loc_tot_A_shf = loc_ocnsed_tot_A_shf
+                    loc_sig_ben = SUM(locij_mask_ben(:,:)*phys_ocnatm(ipoa_A,:,:)*dum_sfcsed1(is,:,:))
+                    loc_sig_aby = SUM(locij_mask_aby(:,:)*phys_ocnatm(ipoa_A,:,:)*dum_sfcsed1(is,:,:))
+                    loc_sig_shf = SUM(locij_mask_shf(:,:)*phys_ocnatm(ipoa_A,:,:)*dum_sfcsed1(is,:,:))
+                    loc_A_ben   = SUM(locij_mask_ben(:,:)*phys_ocnatm(ipoa_A,:,:))
+                    loc_A_aby   = SUM(locij_mask_aby(:,:)*phys_ocnatm(ipoa_A,:,:))
+                    loc_A_shf   = SUM(locij_mask_shf(:,:)*phys_ocnatm(ipoa_A,:,:))
                  case (par_sed_type_age,n_itype_min:n_itype_max)
-                    loc_sig = 0.0
-                    loc_tot_A = 0.0
+                    locij_mask(:,:) = 0.0
                     DO i=1,n_i
                        DO j=1,n_j
-                          if ((sed_type(sed_dep(is)) == par_sed_type_POM) .OR. (sed_dep(is) == is_POC)) then
-                             If (dum_sfcsed1(is_POC,i,j) > 0.1) then
-                                loc_sig = loc_sig + phys_ocn(ipo_A,i,j,n_k)*dum_sfcsed1(sed_dep(is),i,j)*dum_sfcsed1(is,i,j)
-                                loc_tot_A = loc_tot_A + phys_ocn(ipo_A,i,j,n_k)*dum_sfcsed1(sed_dep(is),i,j)
-                             end if
-                          end if
-                          if ((sed_type(sed_dep(is)) == par_sed_type_CaCO3) .OR. (sed_dep(is) == is_CaCO3)) then
-                             If (dum_sfcsed1(is_CaCO3,i,j) > 10.0) then
-                                loc_sig = loc_sig + phys_ocn(ipo_A,i,j,n_k)*dum_sfcsed1(sed_dep(is),i,j)*dum_sfcsed1(is,i,j)
-                                loc_tot_A = loc_tot_A + phys_ocn(ipo_A,i,j,n_k)*dum_sfcsed1(sed_dep(is),i,j)
-                             end if
-                          end if
-                          if ((sed_type(sed_dep(is)) == par_sed_type_opal) .OR. (sed_dep(is) == is_opal)) then
-                             If (dum_sfcsed1(is_opal,i,j) > 1.0) then
-                                loc_sig = loc_sig + phys_ocn(ipo_A,i,j,n_k)*dum_sfcsed1(sed_dep(is),i,j)*dum_sfcsed1(is,i,j)
-                                loc_tot_A = loc_tot_A + phys_ocn(ipo_A,i,j,n_k)*dum_sfcsed1(sed_dep(is),i,j)
-                             end if
-                          end if
-                          if ((sed_type(sed_dep(is)) == par_sed_type_det) .OR. (sed_dep(is) == is_det)) then
-                             If (dum_sfcsed1(is_det,i,j) > 0.1) then
-                                loc_sig = loc_sig + phys_ocn(ipo_A,i,j,n_k)*dum_sfcsed1(sed_dep(is),i,j)*dum_sfcsed1(is,i,j)
-                                loc_tot_A = loc_tot_A + phys_ocn(ipo_A,i,j,n_k)*dum_sfcsed1(sed_dep(is),i,j)
-                             end if
-                          end if
-                       end DO
+                          If (dum_sfcsed1(sed_dep(is),i,j) >= par_sed_save_wtpct_min) locij_mask(i,j) = 1.0
+                       end do
                     end DO
+                    loc_sig_ben = SUM(locij_mask(:,:)*locij_mask_ben(:,:)*phys_ocnatm(ipoa_A,:,:)*dum_sfcsed1(is,:,:))
+                    loc_sig_aby = SUM(locij_mask(:,:)*locij_mask_aby(:,:)*phys_ocnatm(ipoa_A,:,:)*dum_sfcsed1(is,:,:))
+                    loc_sig_shf = SUM(locij_mask(:,:)*locij_mask_shf(:,:)*phys_ocnatm(ipoa_A,:,:)*dum_sfcsed1(is,:,:))
+                    loc_A_ben   = SUM(locij_mask(:,:)*locij_mask_ben(:,:)*phys_ocnatm(ipoa_A,:,:))
+                    loc_A_aby   = SUM(locij_mask(:,:)*locij_mask_aby(:,:)*phys_ocnatm(ipoa_A,:,:))
+                    loc_A_shf   = SUM(locij_mask(:,:)*locij_mask_shf(:,:)*phys_ocnatm(ipoa_A,:,:))
                  case default
-                    loc_sig       = 0.0
-                    loc_tot_A     = 0.0
-                    loc_sig_ben   = 0.0
-                    loc_tot_A_ben = 0.0
-                    loc_sig_shf   = 0.0
-                    loc_tot_A_shf = 0.0
+                    loc_sig_ben = 0.0
+                    loc_sig_aby = 0.0
+                    loc_sig_shf = 0.0
+                    loc_A_ben   = 1.0
+                    loc_A_aby   = 1.0
+                    loc_A_shf   = 1.0
                  end SELECT
-                 if (loc_tot_A > const_rns) int_ocnsed_sig(is)          = int_ocnsed_sig(is) + &
-                      & loc_dtyr*loc_sig/loc_tot_A
-                 if (loc_tot_A_ben > const_rns) int_ocnsed_deep_sig(is) = int_ocnsed_deep_sig(is) + &
-                      & loc_dtyr*loc_sig_ben/loc_tot_A_ben
-                 if (loc_tot_A_shf > const_rns) int_ocnsed_neri_sig(is) = int_ocnsed_neri_sig(is) + &
-                      & loc_dtyr*loc_sig_shf/loc_tot_A_shf
+                 if (loc_A_ben > const_rns) int_ocnsed_ben_sig(is) = int_ocnsed_ben_sig(is) + &
+                      & loc_dtyr*loc_sig_ben/loc_A_ben
+                 if (loc_A_aby > const_rns) int_ocnsed_aby_sig(is) = int_ocnsed_aby_sig(is) + &
+                      & loc_dtyr*loc_sig_aby/loc_A_aby
+                 if (loc_A_shf > const_rns) int_ocnsed_shf_sig(is) = int_ocnsed_shf_sig(is) + &
+                      & loc_dtyr*loc_sig_shf/loc_A_shf
               END DO
            end if
            ! aeolian Fe input and solubility etc

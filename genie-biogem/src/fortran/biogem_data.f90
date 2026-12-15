@@ -525,7 +525,7 @@ CONTAINS
        print*,'Save time-slice data in ASCII format?               : ',ctrl_data_save_slice_ascii
        print*,'Save time-series data in ASCII format?              : ',ctrl_data_save_sig_ascii
        print*,'append data to output files on restart              : ',opt_append_data
-       print*,'Minimum depth for benthic average (m)               : ',par_data_save_ben_Dmin
+       print*,'Minimum depth for abyssal (benthic) average (m)     : ',par_data_save_aby_Dmin
        print*,'Minimum depth for opsi min/max identification (m)   : ',par_data_save_opsi_Dmin
        print*,'Time-step for snap-shot saving (N)                  : ',par_t_sig_count_N
        print*,'Time-step for snap-shot saving (S)                  : ',par_t_sig_count_S
@@ -542,7 +542,8 @@ CONTAINS
        print*,'                                                    : ',trim(par_infile_orb_pts_loc_name)
        print*,'                                                    : ',trim(par_infile_orb_pts_var_name)
        print*,'Align netCDF filenames with experiment name?        : ',ctrl_ncout_expid_name
-       print*,'NEW format runtime output?                          : ',ctrl_data_echo_runtime_NEW       
+       print*,'NEW format runtime output?                          : ',ctrl_data_echo_runtime_NEW
+       print*,'minimum bulk sediment wt% for time-series isotopes  : ',par_sed_save_wtpct_min
        ! --- TRACER AUDITING AND DEBUGGING OPTIONS ------------------------------------------------------------------------------- !
        print*,'--- TRACER AUDITING AND DEBUGGING OPTIONS ----------'
        print*,'Audit tracer inventory?                             : ',ctrl_audit
@@ -1929,10 +1930,12 @@ CONTAINS
     int_ocn_sur_sig(:)      = 0.0
     int_ocn_opn_sig(:)      = 0.0
     int_ocn_ben_sig(:)      = 0.0
+    int_ocn_aby_sig(:)      = 0.0
     int_ocn_shf_sig(:)      = 0.0
     int_carb_sur_sig(:)     = 0.0
     int_carb_opn_sig(:)     = 0.0
     int_carb_ben_sig(:)     = 0.0
+    int_carb_aby_sig(:)     = 0.0
     int_carb_shf_sig(:)     = 0.0
     int_misc_age_sig        = 0.0
     int_misc_age_sur_sig    = 0.0
@@ -1971,13 +1974,16 @@ CONTAINS
     int_diag_ecogem_part    = 0.0
     int_diag_ecogem_remin   = 0.0
     int_diag_bio_red_POC_CaCO3  = 0.0    
-    ! deep ocean vs. shallow sediments
-    int_ocnsed_deep_sig     = 0.0
-    int_ocnsed_neri_sig     = 0.0
-    int_focnsed_deep_sig    = 0.0
-    int_focnsed_neri_sig    = 0.0
-    int_fsedocn_deep_sig    = 0.0
-    int_fsedocn_neri_sig    = 0.0
+    ! total ocean floor vs. abyssal vs. shallow sediments
+    int_ocnsed_ben_sig      = 0.0
+    int_ocnsed_aby_sig      = 0.0
+    int_ocnsed_shf_sig      = 0.0
+    int_focnsed_ben_sig     = 0.0
+    int_focnsed_aby_sig     = 0.0
+    int_focnsed_shf_sig     = 0.0
+    int_fsedocn_ben_sig     = 0.0
+    int_fsedocn_aby_sig     = 0.0
+    int_fsedocn_shf_sig     = 0.0
     ! high resolution 3D! (an exception to the time-series concept that rather spoils things)
     if (ctrl_data_save_3d_sig) int_misc_3D_sig(:,:,:,:) = 0.0
     ! ### ADD ADDITIONAL TIME-SERIES ARRAY INITIALIZATIONS HERE ################################################################## !
@@ -2160,10 +2166,10 @@ CONTAINS
              phys_ocnatm(ipoa_wspeed,i,j)   = 0.0
              phys_ocnatm(ipoa_mask_ocn,i,j) = 1.0
              phys_ocnatm(ipoa_ocnD,i,j)     = phys_ocn(ipo_Dbot,i,j,goldstein_k1(i,j))
-             if (phys_ocnatm(ipoa_ocnD,i,j) >= par_data_save_ben_Dmin) then
-                phys_ocnatm(ipoa_mask_dsea,i,j) = 1.0
+             if (phys_ocnatm(ipoa_ocnD,i,j) >= par_data_save_aby_Dmin) then
+                phys_ocnatm(ipoa_mask_aby,i,j) = 1.0
              else
-                phys_ocnatm(ipoa_mask_shlf,i,j) = 1.0
+                phys_ocnatm(ipoa_mask_shf,i,j) = 1.0
              end if
           END IF
        END DO
@@ -2273,7 +2279,7 @@ CONTAINS
              vphys_ocnatm(loc_n)%m(ipoa_wspeed)   = 0.0
              vphys_ocnatm(loc_n)%m(ipoa_mask_ocn) = 1.0
              !!!vphys_ocnatm(loc_n)%m(ipoa_ocnD) = vphys_ocn(loc_n)%mk(ipo_Dbot,goldstein_k1(i,j))           
-             if (vphys_ocnatm(loc_n)%m(ipoa_ocnD) >= par_data_save_ben_Dmin) vphys_ocnatm(loc_n)%m(ipoa_mask_dsea) = 1.0
+             if (vphys_ocnatm(loc_n)%m(ipoa_ocnD) >= par_data_save_aby_Dmin) vphys_ocnatm(loc_n)%m(ipoa_mask_aby) = 1.0
           END IF
        end do
     end do

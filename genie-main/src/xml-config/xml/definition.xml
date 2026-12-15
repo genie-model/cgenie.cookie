@@ -5779,8 +5779,12 @@ par_bio_red_PC_alpha2 scales the offset of 6.0e-3 of Galbraith & Martiny, 2015 C
                         <description>append data to output files on restart (.FALSE./.TRUE.)</description>
                     </param>
                     <param name="par_data_save_ben_Dmin">
+			<value datatype="real">0.0</value>
+                        <description>[BACK-COMPATABILITY]</description>
+                    </param>
+                    <param name="par_data_save_aby_Dmin">
 			<value datatype="real">2000.0</value>
-                        <description>Minimum depth for benthic average (m)</description>
+                        <description>Minimum depth for abyssal (previously: 'benthic') average (m)</description>
                     </param>
                     <param name="par_data_save_opsi_Dmin">
 			<value datatype="real">1000.0</value>
@@ -5849,6 +5853,10 @@ par_bio_red_PC_alpha2 scales the offset of 6.0e-3 of Galbraith & Martiny, 2015 C
                     <param name="ctrl_data_echo_runtime_NEW">
 			<value datatype="boolean">.true.</value>
                         <description>NEW format runtime output?</description>
+                    </param>
+                    <param name="par_sed_save_wtpct_min">
+			<value datatype="real">1.0</value>
+                        <description>minimum bulk wt% for including in simple weighted mean isotopic composition</description>
                     </param>
 <!-- TRACER AUDITING AND DEBUGGING OPTIONS -->
                     <param name="ctrl_audit">

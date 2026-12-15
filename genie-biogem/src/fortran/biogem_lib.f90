@@ -757,8 +757,10 @@ MODULE biogem_lib
   NAMELIST /ini_biogem_nml/ctrl_data_save_slice_ascii,ctrl_data_save_sig_ascii
   logical::opt_append_data                                       ! append data to output files on restart
   NAMELIST /ini_biogem_nml/opt_append_data
-  real::par_data_save_ben_Dmin                                   ! minimum depth for 'benthic' average
+  real::par_data_save_ben_Dmin                                   ! BACK-COMPATABILITY]
   NAMELIST /ini_biogem_nml/par_data_save_ben_Dmin
+  real::par_data_save_aby_Dmin                                   ! minimum depth for abyssal (previously: 'benthic') average
+  NAMELIST /ini_biogem_nml/par_data_save_aby_Dmin
   real::par_data_save_opsi_Dmin                                  ! minimum depth for opsi min/max identification (m) 
   NAMELIST /ini_biogem_nml/par_data_save_opsi_Dmin
   integer::par_t_sig_count_N,par_t_sig_count_S                   ! time-step point for snap-shot (time-series) solar forcing data
@@ -780,8 +782,10 @@ MODULE biogem_lib
   CHARACTER(len=127)::par_infile_orb_pts_loc_name                        !
   CHARACTER(len=127)::par_infile_orb_pts_var_name                        !
   NAMELIST /ini_biogem_nml/n_orb_pts_nmax,par_infile_orb_pts_loc_name,par_infile_orb_pts_var_name
-  LOGICAL::ctrl_data_echo_runtime_NEW                             ! NEW format runtime output?
-  NAMELIST /ini_biogem_nml/ctrl_data_echo_runtime_NEW  
+  LOGICAL::ctrl_data_echo_runtime_NEW                            ! NEW format runtime output?
+  NAMELIST /ini_biogem_nml/ctrl_data_echo_runtime_NEW
+  real::par_sed_save_wtpct_min
+  NAMELIST /ini_biogem_nml/par_sed_save_wtpct_min                ! minimum bulk sediment wt% for including isotopic properties in time-series mean
   ! ------------------- TRACER AUDITING AND DEBUGGING OPTIONS -------------------------------------------------------------------- !
   LOGICAL::ctrl_audit                                            ! audit tracer inventory?
   LOGICAL::ctrl_audit_fatal                                      ! halt on audit fail?
@@ -936,8 +940,8 @@ MODULE biogem_lib
   INTEGER,PARAMETER::ipoa_albice                          = 28   ! sea-ice albedo
   INTEGER,PARAMETER::ipoa_albcl                           = 29   ! climatological albedo
   INTEGER,PARAMETER::ipoa_ocnD                            = 30   ! seafloor depth (m)
-  INTEGER,PARAMETER::ipoa_mask_dsea                       = 31   ! deep seafloor mask
-  INTEGER,PARAMETER::ipoa_mask_shlf                       = 32   ! shallow seafloor (shelf) mask
+  INTEGER,PARAMETER::ipoa_mask_aby                        = 31   ! abyssal seafloor mask
+  INTEGER,PARAMETER::ipoa_mask_shf                        = 32   ! shallow seafloor (shelf) mask
   ! options - misc
   integer,parameter::iopt_misc_O2_equil                   = 07   ! force O2 equilibrium of ocean with atmosphere
   integer,parameter::iopt_misc_debugij                    = 10   ! debug - explicit reporting of (i,j) location in main loop
@@ -1377,13 +1381,15 @@ MODULE biogem_lib
   REAL,DIMENSION(n_ocn)::int_ocn_sur_sig                         !
   REAL,DIMENSION(n_ocn)::int_ocn_opn_sig                         !
   REAL,DIMENSION(n_ocn)::int_ocn_ben_sig                         !
+  REAL,DIMENSION(n_ocn)::int_ocn_aby_sig                         !
   REAL,DIMENSION(n_ocn)::int_ocn_shf_sig                         !
   REAL,DIMENSION(n_carb)::int_carb_sur_sig                       !
   REAL,DIMENSION(n_carb)::int_carb_opn_sig                       !
   REAL,DIMENSION(n_carb)::int_carb_ben_sig                       !
+  REAL,DIMENSION(n_carb)::int_carb_aby_sig                       !
   REAL,DIMENSION(n_carb)::int_carb_shf_sig                       !
   REAL::int_misc_age_sig                                         !
-  real::int_misc_age_sur_sig,int_misc_age_ben_sig,int_misc_age_shf_sig
+  real::int_misc_age_sur_sig,int_misc_age_ben_sig,int_misc_age_aby_sig,int_misc_age_shf_sig
   REAL::int_misc_seaice_sig                                      !
   real::int_misc_seaice_sig_th,int_misc_seaice_sig_vol           !
   real::int_misc_opsi_min_sig,int_misc_opsi_max_sig              !
@@ -1415,13 +1421,16 @@ MODULE biogem_lib
   real,DIMENSION(:,:,:,:),ALLOCATABLE::int_misc_3D_sig           !
   ! redox
   real,DIMENSION(:),ALLOCATABLE::int_diag_redox_sig              ! redox diagnostics time-series
-  ! deep ocean vs. shallow sediments
-  REAL,DIMENSION(n_sed)::int_ocnsed_deep_sig                     !
-  REAL,DIMENSION(n_sed)::int_ocnsed_neri_sig                     !
-  REAL,DIMENSION(n_sed)::int_focnsed_deep_sig                    !
-  REAL,DIMENSION(n_sed)::int_focnsed_neri_sig                    !
-  REAL,DIMENSION(n_ocn)::int_fsedocn_deep_sig                    !
-  REAL,DIMENSION(n_ocn)::int_fsedocn_neri_sig                    !
+  ! total seafloor vs. abyssal vs. shallow sediments
+  REAL,DIMENSION(n_sed)::int_ocnsed_ben_sig                      !
+  REAL,DIMENSION(n_sed)::int_ocnsed_aby_sig                      !
+  REAL,DIMENSION(n_sed)::int_ocnsed_shf_sig                      !
+  REAL,DIMENSION(n_sed)::int_focnsed_ben_sig                     !
+  REAL,DIMENSION(n_sed)::int_focnsed_aby_sig                     !
+  REAL,DIMENSION(n_sed)::int_focnsed_shf_sig                     !
+  REAL,DIMENSION(n_ocn)::int_fsedocn_ben_sig                     !
+  REAL,DIMENSION(n_ocn)::int_fsedocn_aby_sig                     !
+  REAL,DIMENSION(n_ocn)::int_fsedocn_shf_sig                     !
   
   ! ### ADD ADDITIONAL TIME-SERIES ARRAY DEFINITIONS HERE ######################################################################## !
   
