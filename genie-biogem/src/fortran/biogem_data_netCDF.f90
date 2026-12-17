@@ -733,11 +733,10 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! DEFINE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
-    INTEGER::l,i,j,k,io,is,ip,ic,icc,loc_iou,loc_ntrec
-    integer::id
-    CHARACTER(len=255)::loc_unitsname,loc_shortname,loc_longname
+    INTEGER::l,i,j,k,io,loc_iou,loc_ntrec
+    CHARACTER(len=255)::loc_unitsname!!!,loc_shortname,loc_longname
     real,DIMENSION(n_i,n_j)::loc_ij
-    real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask,loc_sed_mask
+    real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask
     real::loc_tot,loc_frac,loc_standard
     real::loc_d13C,loc_d14C
     ! ---------------------------------------------------------------- !
@@ -863,15 +862,11 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! DEFINE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
-    integer::i,j,k,io,is,l,id
+    integer::i,j,k,io,l
     INTEGER::loc_iou,loc_ntrec
     real,DIMENSION(n_i,n_j)::loc_ij
     real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask
-    CHARACTER(len=255)::loc_name
     CHARACTER(len=255)::loc_unitsname
-    real::loc_tot,loc_frac,loc_standard
-    real::loc_min,loc_max
-    logical::loc_save
     real::loc_ocn_mean_S
     ! ---------------------------------------------------------------- !
     ! INITIALIZE LOCAL VARIABLES
@@ -960,12 +955,12 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! DEFINE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
-    integer::i,j,k,io,is,l,id,ic,icc
+    integer::i,j,k,id,ic
     INTEGER::loc_iou,loc_ntrec
     real,DIMENSION(n_i,n_j)::loc_ij
     real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask
     CHARACTER(len=255)::loc_name
-    CHARACTER(len=255)::loc_unitsname,loc_shortname,loc_longname
+    CHARACTER(len=255)::loc_unitsname!!!,loc_shortname,loc_longname
     real::loc_tot,loc_frac,loc_standard
     real::loc_min,loc_max
     logical::loc_save
@@ -1179,15 +1174,11 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! DEFINE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
-    integer::i,j,k,io,is,l,id,ic,icc
+    integer::ic,icc
     INTEGER::loc_iou,loc_ntrec
     real,DIMENSION(n_i,n_j)::loc_ij
     real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask
-    CHARACTER(len=255)::loc_name
     CHARACTER(len=255)::loc_unitsname,loc_shortname,loc_longname
-    real::loc_tot,loc_frac,loc_standard
-    real::loc_min,loc_max
-    logical::loc_save
     ! ---------------------------------------------------------------- !
     ! INITIALIZE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
@@ -1249,17 +1240,14 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! DEFINE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
-    integer::i,j,k,io,is,l,id
+    integer::i,j,k,is,l,id
     INTEGER::loc_iou,loc_ntrec
     real,DIMENSION(n_i,n_j)::loc_ij
     real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask
     real,DIMENSION(n_i,n_j,n_k)::loc_ijk_OC,loc_ijk_NC,loc_ijk_SC,loc_ijk_tot
-    CHARACTER(len=255)::loc_name
     CHARACTER(len=255)::loc_unitsname,loc_shortname,loc_longname
     CHARACTER(len=31)::loc_string     !
     real::loc_tot,loc_frac,loc_standard
-    real::loc_min,loc_max
-    logical::loc_save
     ! ---------------------------------------------------------------- !
     ! INITIALIZE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
@@ -1444,11 +1432,8 @@ CONTAINS
     INTEGER::loc_iou,loc_ntrec
     real,DIMENSION(n_i,n_j)::loc_ij
     real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask
-    CHARACTER(len=255)::loc_name
     CHARACTER(len=255)::loc_unitsname
     real::loc_tot,loc_frac,loc_standard
-    real::loc_min,loc_max
-    logical::loc_save
     ! ---------------------------------------------------------------- !
     ! INITIALIZE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
@@ -1777,15 +1762,11 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! DEFINE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
-    integer::i,j,k,io,id
+    integer::i,j,k
     INTEGER::loc_iou,loc_ntrec
     real,DIMENSION(n_i,n_j)::loc_ij
     real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask
-    CHARACTER(len=255)::loc_name
     CHARACTER(len=255)::loc_unitsname
-    real::loc_tot,loc_frac,loc_standard
-    real::loc_min,loc_max
-    logical::loc_save
     ! ---------------------------------------------------------------- !
     ! INITIALIZE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
@@ -1915,15 +1896,12 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! DEFINE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
-    integer::i,j,k,io,id
+    integer::i,j,k
     INTEGER::loc_iou,loc_ntrec
+    real::loc_tot,loc_frac,loc_standard
     real,DIMENSION(n_i,n_j)::loc_ij
     real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask
-    CHARACTER(len=255)::loc_name
     CHARACTER(len=255)::loc_unitsname
-    real::loc_tot,loc_frac,loc_standard
-    real::loc_min,loc_max
-    logical::loc_save
     ! ---------------------------------------------------------------- !
     ! INITIALIZE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
@@ -1967,13 +1945,10 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! DEFINE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
-    INTEGER::l,i,j,k,io,is,ip,ic,icc,loc_iou,loc_ntrec
-    integer::id
-    CHARACTER(len=255)::loc_unitsname,loc_shortname,loc_longname
+    INTEGER::ip,loc_iou,loc_ntrec
     real,DIMENSION(n_i,n_j)::loc_ij
-    real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask,loc_sed_mask
-    real::loc_tot,loc_frac,loc_standard
-    real::loc_d13C,loc_d14C
+    real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask
+    !!!CHARACTER(len=255)::loc_unitsname,loc_shortname,loc_longname
     ! ---------------------------------------------------------------- !
     ! INITIALIZE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
@@ -2015,13 +1990,10 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! DEFINE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
-    INTEGER::l,i,j,k,io,is,ip,ic,icc,loc_iou,loc_ntrec
-    integer::id
-    CHARACTER(len=255)::loc_unitsname,loc_shortname,loc_longname
+    INTEGER::l,i,j,k,io,ip,loc_iou,loc_ntrec
     real,DIMENSION(n_i,n_j)::loc_ij
-    real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask,loc_sed_mask
-    real::loc_tot,loc_frac,loc_standard
-    real::loc_d13C,loc_d14C
+    real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask
+    CHARACTER(len=255)::loc_unitsname!!!,loc_shortname,loc_longname
     ! ---------------------------------------------------------------- !
     ! INITIALIZE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
@@ -2091,14 +2063,14 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! DEFINE LOCAL VARIABLES
     ! ---------------------------------------------------------------- !
-    integer::i,j,k,io,id
+    integer::i,j,k,io
     INTEGER::loc_iou,loc_ntrec
+    real::loc_tot,loc_frac,loc_standard
+    real::loc_min,loc_max
     real,DIMENSION(n_i,n_j)::loc_ij
     real,DIMENSION(n_i,n_j,n_k)::loc_ijk,loc_mask
     CHARACTER(len=255)::loc_name
     CHARACTER(len=255)::loc_unitsname
-    real::loc_tot,loc_frac,loc_standard
-    real::loc_min,loc_max
     logical::loc_save
     ! ---------------------------------------------------------------- !
     ! INITIALIZE LOCAL VARIABLES
@@ -2625,7 +2597,7 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! define local variables
     ! ---------------------------------------------------------------- !
-    INTEGER::i,j,l,is,io,id
+    INTEGER::i,j,l,is,io
     integer::loc_k1
     integer::loc_iou,loc_ntrec
     real::loc_tot,loc_frac,loc_standard
@@ -2945,18 +2917,12 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! define local variables
     ! ---------------------------------------------------------------- !
-    INTEGER::l,i,j,ia,io,is
-    integer::ib,id,ip,ic
+    INTEGER::i,j
+    integer::id,ic
     integer::loc_k1
     integer::loc_iou,loc_ntrec
-    real::loc_tot,loc_frac,loc_standard
-    real::loc_d13C,loc_d14C
-    real,DIMENSION(n_i,n_j)::loc_ij,loc_ij_tot,loc_mask_surf,loc_mask_surf_ALL,loc_sed_mask
-    real,DIMENSION(n_i,n_j)::loc_ij_OC,loc_ij_NC,loc_ij_SC
-    real,DIMENSION(n_i,n_j)::loc_ij_ON,loc_ij_NN,loc_ij_SN
-    real,DIMENSION(n_i,n_j)::loc_ij_OP,loc_ij_NP,loc_ij_SP
-    CHARACTER(len=31)::loc_string     !
-    CHARACTER(len=255)::loc_unitsname,loc_shortname,loc_longname
+    real,DIMENSION(n_i,n_j)::loc_ij,loc_mask_surf,loc_mask_surf_ALL,loc_sed_mask
+    CHARACTER(len=255)::loc_unitsname!!!,loc_shortname,loc_longname
     ! ---------------------------------------------------------------- !
     ! initialize local variables
     ! ---------------------------------------------------------------- !
@@ -3192,7 +3158,7 @@ CONTAINS
     ! define local variables
     ! ---------------------------------------------------------------- !
     INTEGER::i,j
-    integer::id,ic
+    integer::ic
     integer::loc_k1
     integer::loc_iou,loc_ntrec
     real,DIMENSION(n_i,n_j)::loc_ij,loc_mask_surf
@@ -3294,12 +3260,12 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! define local variables
     ! ---------------------------------------------------------------- !
-    INTEGER::i,j,l,io,is,ib,id,m
+    INTEGER::i,j,l,io,is,ib,id
     integer::loc_k1
     integer::loc_m,loc_tot_m
     integer::loc_iou,loc_ntrec
     real::loc_tot,loc_frac,loc_standard
-    real,DIMENSION(n_i,n_j)::loc_ij,loc_ij_tot,loc_mask,loc_mask_surf
+    real,DIMENSION(n_i,n_j)::loc_ij,loc_ij_tot,loc_mask_surf
     real,DIMENSION(n_i,n_j)::loc_ij_OC,loc_ij_NC,loc_ij_SC
     real,DIMENSION(n_i,n_j)::loc_ij_ON,loc_ij_NN,loc_ij_SN
     real,DIMENSION(n_i,n_j)::loc_ij_OP,loc_ij_NP,loc_ij_SP
@@ -3919,10 +3885,10 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! define local variables
     ! ---------------------------------------------------------------- !
-    INTEGER::i,j,l,io,is,ib,id
+    INTEGER::i,j,l,is,ib,id
     integer::loc_k1
     integer::loc_iou,loc_ntrec
-    real,DIMENSION(n_i,n_j)::loc_ij,loc_mask,loc_mask_surf,loc_sed_mask
+    real,DIMENSION(n_i,n_j)::loc_ij,loc_mask_surf,loc_sed_mask
     CHARACTER(len=255)::loc_unitsname
     ! ---------------------------------------------------------------- !
     ! initialize local variables
@@ -4269,7 +4235,7 @@ CONTAINS
     integer::loc_k1
     integer::loc_iou,loc_ntrec
     real::loc_tot,loc_frac,loc_standard
-    real,DIMENSION(n_i,n_j)::loc_ij,loc_ij_1,loc_ij_2,loc_mask,loc_mask_sur,loc_mask_sed,loc_mask_ben,loc_mask_shf
+    real,DIMENSION(n_i,n_j)::loc_ij,loc_ij_1,loc_ij_2,loc_mask_sur,loc_mask_sed,loc_mask_ben,loc_mask_shf
     CHARACTER(len=255)::loc_unitsname
     ! ---------------------------------------------------------------- !
     ! initialize local variables
@@ -4396,11 +4362,11 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! define local variables
     ! ---------------------------------------------------------------- !
-    INTEGER::i,j,l,io,is
+    INTEGER::i,j
     integer::loc_k1
     integer::loc_iou,loc_ntrec
     CHARACTER(len=255)::loc_unitsname
-    real,DIMENSION(n_i,n_j)::loc_ij,loc_mask,loc_mask_surf,loc_sed_mask,loc_mask_ben
+    real,DIMENSION(n_i,n_j)::loc_ij,loc_mask_surf,loc_sed_mask,loc_mask_ben
     real::loc_tot,loc_frac,loc_standard
     real::loc_tot1,loc_frac1,loc_tot2,loc_frac2
     ! ---------------------------------------------------------------- !
@@ -4674,14 +4640,14 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! define local variables
     ! ---------------------------------------------------------------- !
-    integer::i,j,io,ia,ip,l
+    integer::i,j,io,ia,l
     integer::loc_k1
     integer::loc_iou,loc_ntrec
     REAL::loc_scale
     real,DIMENSION(n_i,n_j)::loc_ij,loc_ij_1,loc_ij_2
     real,DIMENSION(n_i,n_j)::loc_mask_sur,loc_mask_sur_ALL,loc_mask_ben,loc_mask_shf
     real,DIMENSION(0:n_j,0:n_k)::loc_mask_opsi,loc_tmp_jk
-    real,DIMENSION(1:n_i,0:n_j)::loc_mask_psi,loc_tmp_ij
+    real,DIMENSION(1:n_i,0:n_j)::loc_tmp_ij
     CHARACTER(len=255)::loc_unitsname,loc_shortname,loc_longname
     ! ---------------------------------------------------------------- !
     ! initialize local variables
@@ -4958,11 +4924,10 @@ CONTAINS
     ! ---------------------------------------------------------------- !
     ! define local variables
     ! ---------------------------------------------------------------- !
-    INTEGER::i,j,l,ia,io
+    INTEGER::i,j,l,io
     integer::loc_iou,loc_ntrec
-    CHARACTER(len=255)::loc_unitsname
     real,DIMENSION(n_i,n_j)::loc_ij,loc_mask,loc_mask_sur
-    real::loc_tot,loc_frac,loc_standard
+    CHARACTER(len=255)::loc_unitsname
     ! ---------------------------------------------------------------- !
     ! initialize local variables
     ! ---------------------------------------------------------------- !

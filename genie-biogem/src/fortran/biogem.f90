@@ -4119,21 +4119,21 @@ SUBROUTINE diag_biogem_timeseries( &
               loc_opn_rtot_A = 0.0
            end if
            ! benthic mask area
-           loc_ben_tot_A = sum(locij_mask_ben(:,:)**phys_ocn(ipo_A,:,:,n_k))
+           loc_ben_tot_A = sum(locij_mask_ben(:,:)*phys_ocnatm(ipoa_A,:,:))
            if (loc_ben_tot_A > const_real_nullsmall) then
               loc_ben_rtot_A = 1.0/loc_ben_tot_A
            else
               loc_ben_rtot_A = 0.0
            end if
            ! abyssal mask area
-           loc_aby_tot_A = sum(locij_mask_aby(:,:)**phys_ocn(ipo_A,:,:,n_k))
+           loc_aby_tot_A = sum(locij_mask_aby(:,:)*phys_ocnatm(ipoa_A,:,:))
            if (loc_aby_tot_A > const_real_nullsmall) then
               loc_aby_rtot_A = 1.0/loc_aby_tot_A
            else
               loc_aby_rtot_A = 0.0
            end if
            ! shelf mask area
-           loc_shf_tot_A = sum(locij_mask_shf(:,:)**phys_ocn(ipo_A,:,:,n_k))
+           loc_shf_tot_A = sum(locij_mask_shf(:,:)*phys_ocnatm(ipoa_A,:,:))
            if (loc_shf_tot_A > const_real_nullsmall) then
               loc_shf_rtot_A = 1.0/loc_shf_tot_A
            else
@@ -4260,25 +4260,9 @@ SUBROUTINE diag_biogem_timeseries( &
                       & SUM((1.0 - phys_ocnatm(ipoa_seaice,:,:))*phys_ocn(ipo_A,:,:,n_k)*ocn(io,:,:,n_k))*loc_opn_rtot_A
               END DO
               IF (ctrl_force_ocn_age) THEN
-                 DO i=1,n_i
-                    DO j=1,n_j
-                       loc_k1 = goldstein_k1(i,j)
-                       IF (n_k >= loc_k1) THEN
-                          int_misc_age_sur_sig = int_misc_age_sur_sig + &
-                               & loc_dtyr*loc_ocn_rtot_A*phys_ocn(ipo_A,i,j,n_k)*ocn(io_colr,i,j,n_k)
-                       end IF
-                    end DO
-                 end DO
+                 int_misc_age_sur_sig = int_misc_age_sur_sig + loc_dtyr*loc_ocn_rtot_A*&
+                      & sum(phys_ocn(ipo_A,:,:,n_k)*ocn(io_colr,:,:,n_k))
               END if
-           end if
-           ! ------------------------------------------------- ! surface carbchem
-           IF (ctrl_save_basic_geochemistry) THEN
-              DO ic=1,n_carb
-                 int_carb_sur_sig(ic) = int_carb_sur_sig(ic) + loc_dtyr*&
-                      & SUM(phys_ocn(ipo_A,:,:,n_k)*carb(ic,:,:,n_k))*loc_ocn_rtot_A
-                 int_carb_opn_sig(ic) = int_carb_opn_sig(ic) + loc_dtyr*&
-                      & SUM((1.0 - phys_ocnatm(ipoa_seaice,:,:))*phys_ocn(ipo_A,:,:,n_k)*carb(ic,:,:,n_k))*loc_opn_rtot_A
-              END DO
            end if
            ! ------------------------------------------------- ! seafloor tracers + age
            IF (ctrl_save_hidden_climate .OR. ctrl_save_basic_reservoirs) THEN
@@ -4300,6 +4284,34 @@ SUBROUTINE diag_biogem_timeseries( &
                       & SUM(locij_mask_shf(:,:)*phys_ocnatm(ipoa_A,:,:)*locij_ocn(io_colr,:,:))
               END if
            end if
+           ! ------------------------------------------------- ! surface carbchem
+           IF (ctrl_save_basic_geochemistry) THEN
+              DO ic=1,n_carb
+                 int_carb_sur_sig(ic) = int_carb_sur_sig(ic) + loc_dtyr*loc_ocn_rtot_A*&
+                      & SUM(phys_ocn(ipo_A,:,:,n_k)*carb(ic,:,:,n_k))
+                 int_carb_opn_sig(ic) = int_carb_opn_sig(ic) + loc_dtyr*loc_opn_rtot_A*&
+                      & SUM((1.0 - phys_ocnatm(ipoa_seaice,:,:))*phys_ocn(ipo_A,:,:,n_k)*carb(ic,:,:,n_k))
+              END DO
+           end if
+           ! *** will require carb chem to be solved for benthic surface each time-step used in time-series averaging***
+!!$           ! ------------------------------------------------- ! seafloor carbchem
+!!$           IF (ctrl_save_basic_geochemistry) THEN
+!!$              DO ic=1,n_carb
+!!$                 DO i=1,n_i
+!!$                    DO j=1,n_j
+!!$                       loc_k1 = goldstein_k1(i,j)
+!!$                       IF (n_k >= loc_k1) THEN
+!!$                          int_carb_ben_sig(ic) = int_carb_ben_sig(ic) + loc_dtyr*loc_ben_rtot_A*&
+!!$                               & locij_mask_ben(i,j)*phys_ocnatm(ipoa_A,i,j)*carb(ic,i,j,loc_k1)
+!!$                          int_carb_aby_sig(ic) = int_carb_aby_sig(ic) + loc_dtyr*loc_aby_rtot_A*&
+!!$                               & locij_mask_aby(i,j)*phys_ocnatm(ipoa_A,i,j)*carb(ic,i,j,loc_k1)
+!!$                          int_carb_shf_sig(ic) = int_carb_shf_sig(ic) + loc_dtyr*loc_shf_rtot_A*&
+!!$                               & locij_mask_shf(i,j)*phys_ocnatm(ipoa_A,i,j)*carb(ic,i,j,loc_k1)
+!!$                       end IF
+!!$                    end DO
+!!$                 end DO
+!!$              END DO
+!!$           end if
            ! ------------------------------------------------- ! climate/physics
            IF (ctrl_save_hidden_climate) THEN
               ! record GEMlite phase
@@ -4369,14 +4381,15 @@ SUBROUTINE diag_biogem_timeseries( &
               end if
            end if
            ! ------------------------------------------------- ! mean global sediment properties
-           ! NOTE: loc_A, loc_A_ben, loc_A_aby, loc_A_shf are temp variables for adjusting seafloor area to exclude low wt% sediments (for calculating mean delta)
-           ! NOTE: for isotopic properties, thresholds are set for including sediments in the global mean
-           !       (to avoid possible NaNs or implausible values associated with vanishigly small bulk abundances), which previously were:
+           ! NOTE: loc_A_ben, loc_A_aby, loc_A_shf are temporary variables for adjusting seafloor area to exclude low wt% sediments
+           ! NOTE: for isotopic properties, thresholds are set for including sediments
+           !       (to avoid possible NaNs or implausible values associated with vanishigly small bulk abundances)
+           !       previously these were hard-coded as:
            !        0.1% for wt% POM
            !       10.0% for wt% CaCO3
            !        1.0% for wt% opal
            !        0.1% for wt% det
-           !        BUT now are par_sed_save_wtpct_min
+           !        BUT now are set by: par_sed_save_wtpct_min
            ! NOTE: isotopic properties are already as per mil (rather than isotopic weight percent)
            ! NOTE: isotopic properties are NOT currently weighted (e.g., by wt% or CAR) other than by grid-point area
            IF (flag_sedgem .AND. ctrl_save_basic_reservoirs) THEN

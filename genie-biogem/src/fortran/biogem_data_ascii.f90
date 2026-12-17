@@ -148,24 +148,28 @@ CONTAINS
        IF (ctrl_force_ocn_age) THEN
           loc_filename=fun_data_timeseries_filename(loc_t, &
                & par_outdir_name,'timeseries','climate_ventilation_age',string_results_ext)
+          loc_string_title = '% idealized ventilation age'
+          loc_string_units = '% units: years'
+          ! set header string
           if (par_data_save_aby_Dmin > const_real_nullsmall) then
              if (ctrl_save_hidden_extra) then
                 loc_string = '% time (yr) / '// &
-                  & 'mean global volumn-weighted idealized ventilation age (yr) / '// &
-                  & 'mean global surface ventilation age (yr) / '// &
-                  & 'mean global seafloor ventilation age (yr) / '// &
-                  & 'mean abyssal seafloor '//TRIM(loc_string_Daby)//' ventilation age (yr) / '// &
-                  & 'mean shallow seafloor '//TRIM(loc_string_Dshf)//' ventilation age (yr)'
+                     & 'mean global ocean / '// &
+                     & 'mean global surface  / '// &
+                     & 'mean global seafloor / '// &
+                     & 'mean abyssal seafloor '//TRIM(loc_string_Daby)//' / '// &
+                     & 'mean shallow seafloor '//TRIM(loc_string_Dshf)
              else
                 loc_string = '% time (yr) / '// &
-                  & 'mean global seafloor ventilation age (yr) / '// &
-                  & 'mean abyssal seafloor '//TRIM(loc_string_Daby)//' ventilation age (yr) / '// &
-                  & 'mean shallow seafloor '//TRIM(loc_string_Dshf)//' ventilation age (yr)'
+                     & 'mean global seafloor / '// &
+                     & 'mean abyssal seafloor '//TRIM(loc_string_Daby)//' / '// &
+                     & 'mean shelfal seafloor '//TRIM(loc_string_Dshf)
              end if
           else
              loc_string = '% time (yr) / '// &
                   & 'mean global seafloor ventilation age (yr)'
           end if
+          ! print to file
           call check_unit(out,__LINE__,__FILE__)
           OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
           call check_iostat(ios,__LINE__,__FILE__)
@@ -186,7 +190,8 @@ CONTAINS
                & loc_t,par_outdir_name,'timeseries','atm_'//TRIM(string_atm(ia)),string_results_ext &
                & )
           loc_string_title = '% evolution of atmospheric tracer: '//TRIM(string_atm(ia))
-          loc_string_units = '% units: degrees C (temperature), ??? (humidity), atm (gas partial pressure) or mol (inventories), o/oo (isotopes)'
+          loc_string_units = '% units: degrees C (temperature), ??? (humidity), &
+               & atm (gas partial pressure) or mol (inventories), o/oo (isotopes)'
           ! set header string
           SELECT CASE (atm_type(ia))
           CASE (0)
@@ -203,23 +208,30 @@ CONTAINS
              end if
           end select
           ! print to file
-          call check_unit(out,__LINE__,__FILE__)
-          OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
           SELECT CASE (atm_type(ia))
           case (n_itype_min:n_itype_max)
              IF (ctrl_save_basic_proxies) THEN
+                call check_unit(out,__LINE__,__FILE__)
+                OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
+                call check_iostat(ios,__LINE__,__FILE__)
+                CLOSE(unit=out,iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
              end if
           case default
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
           end SELECT
-          call check_iostat(ios,__LINE__,__FILE__)
-          CLOSE(unit=out,iostat=ios)
        END DO
     END IF
     ! ---------------------------------------------------------------- !
@@ -232,7 +244,8 @@ CONTAINS
                & loc_t,par_outdir_name,'timeseries','ocn_'//TRIM(string_ocn(io)),string_results_ext &
                & )
           loc_string_title = '% evolution of ocean tracer: '//TRIM(string_ocn(io))
-          loc_string_units = '% units: degrees C (temperature), PSU (salinty), mol kg-1 (tracer concentrations) or mol (inventories), o/oo (isotopes)'
+          loc_string_units = '% units: degrees C (temperature), PSU (salinty), &
+               & mol kg-1 (tracer concentrations) or mol (inventories), o/oo (isotopes)'
           ! set header string
           SELECT CASE (ocn_type(io))
           CASE (0)
@@ -287,23 +300,30 @@ CONTAINS
              end if
           end SELECT
           ! print to file
-          call check_unit(out,__LINE__,__FILE__)
-          OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
           SELECT CASE (ocn_type(io))
           case (n_itype_min:n_itype_max)
              IF (ctrl_save_basic_proxies) THEN
+                call check_unit(out,__LINE__,__FILE__)
+                OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
+                call check_iostat(ios,__LINE__,__FILE__)
+                CLOSE(unit=out,iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
              end if
           case default
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
           end SELECT
-          call check_iostat(ios,__LINE__,__FILE__)
-          CLOSE(unit=out,iostat=ios)
        END DO
     END IF
     ! ---------------------------------------------------------------- !
@@ -313,7 +333,7 @@ CONTAINS
        DO l=1,n_l_sed
           is = conv_iselected_is(l)
           loc_filename=fun_data_timeseries_filename( &
-               & loc_t,par_outdir_name,'timeseries','sed_seafloor_'//TRIM(string_sed(is)),string_results_ext &
+               & loc_t,par_outdir_name,'timeseries','sed_'//TRIM(string_sed(is)),string_results_ext &
                & )
           loc_string_title = '% evolution of surface sediment composition tracer: '//TRIM(string_sed(is))
           loc_string_units = '% units: wt% (bulk composition), years (age), o/oo (isotopes)'
@@ -328,74 +348,102 @@ CONTAINS
                   & 'mean global seafloor'
           end if
           ! print to file
-          call check_unit(out,__LINE__,__FILE__)
-          OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
           SELECT CASE (sed_type(is))
           case (n_itype_min:n_itype_max)
              IF (ctrl_save_basic_proxies) THEN
+                call check_unit(out,__LINE__,__FILE__)
+                OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
+                call check_iostat(ios,__LINE__,__FILE__)
+                CLOSE(unit=out,iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
              end if
           case default
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
           end SELECT
-          call check_iostat(ios,__LINE__,__FILE__)
-          CLOSE(unit=out,iostat=ios)
        END DO
     END IF
     ! ---------------------------------------------------------------- !
-    ! ocean surface carbonate chemistry
+    ! ocean carbonate chemistry
     ! ---------------------------------------------------------------- !
     IF (ctrl_save_basic_geochemistry) THEN
        if (ocn_select(io_DIC) .AND. ocn_select(io_ALK)) then
           DO ic=1,n_carb
              loc_filename=fun_data_timeseries_filename( &
-                  & loc_t,par_outdir_name,'timeseries','carbchem_seasur_'//TRIM(string_carb(ic)),string_results_ext &
+                  & loc_t,par_outdir_name,'timeseries','carbchem_'//TRIM(string_carb(ic)),string_results_ext &
                   & )
-             loc_string_title = '% surface ocean carbonate chemistry properties (and isotopic composition where relevant) - '// &
+             loc_string_title = '% carbonate chemistry properties (and isotopic composition, where relevant): '// &
                   & string_longname_carb(ic)
+             loc_string_units = '% units: mol kg-1 (concentration), o/oo (isotope), atm (fugacity), or N/A (saturation)'
+             ! set header string
              SELECT CASE (ic)
-             CASE (ic_ohm_cal,ic_ohm_arg)
-                loc_string = '% time (yr) / ' //&
-                     & 'surface mean (ice-free) '//TRIM(string_carb(ic))//' (n/a) / ' //&
-                     & 'surface mean (total area) '//TRIM(string_carb(ic))//' (n/a)'
-             CASE (ic_conc_CO2,ic_conc_HCO3,ic_conc_CO3)
-                if (ctrl_save_advanced_geochemistry .AND. ctrl_save_basic_proxies .AND. ocn_select(io_DIC_14C)) then
-                   loc_string = '% time (yr) / ' //&
-                        & 'surface mean (ice-free) '//TRIM(string_carb(ic))//' (mol kg-1) / ' //&
-                        & 'surface '//TRIM(string_carb(ic))// ' d13C (o/oo) / ' //&
-                        & 'surface '//TRIM(string_carb(ic))//' d14C (o/oo) / ' //&
-                        & 'surface mean (total area)  '//TRIM(string_carb(ic))//' (mol kg-1)'
-                elseif (ctrl_save_advanced_geochemistry .AND. ctrl_save_basic_proxies .AND. ocn_select(io_DIC_13C)) then
-                   loc_string = '% time (yr) / ' //&
-                        & 'surface mean (ice-free) '//TRIM(string_carb(ic))//' (mol kg-1) / ' //&
-                        & 'surface '//TRIM(string_carb(ic))// ' d13C (o/oo) / ' //&
-                        & 'surface mean (total area) '//TRIM(string_carb(ic))//' (mol kg-1)'
+             CASE (ic_ohm_cal,ic_ohm_arg,ic_pHsws)
+                if (par_data_save_aby_Dmin > const_real_nullsmall) then
+                   if (ctrl_save_hidden_extra) then
+                      loc_string_header = '% time (yr) / ' //&
+                           & 'mean global surface (ice-free) / ' //&
+                           & 'mean global surface (total area)'
+!!$                      loc_string_header = '% time (yr) / ' //&
+!!$                           & 'mean global surface (ice-free) / ' //&
+!!$                           & 'mean global surface (total area) / ' //&
+!!$                           & 'mean global seafloor / ' //&
+!!$                           & 'mean abyssal seafloor '//TRIM(loc_string_Daby)//' / '// &
+!!$                           & 'mean shelfal seafloor '//TRIM(loc_string_Dshf)
+                   else
+                      loc_string_header = '% time (yr) / ' //&
+                           & 'mean global surface'
+!!$                      loc_string_header = '% time (yr) / ' //&
+!!$                           & 'mean global surface / ' //&
+!!$                           & 'mean global seafloor / ' //&
+!!$                           & 'mean abyssal seafloor '//TRIM(loc_string_Daby)//' / '// &
+!!$                           & 'mean shelfal seafloor '//TRIM(loc_string_Dshf)
+                   end if
                 else
-                   loc_string = '% time (yr) / ' //&
-                        & 'surface mean (ice-free) '//TRIM(string_carb(ic))//' (mol kg-1) / ' //&
-                        & 'surface mean (total area) '//TRIM(string_carb(ic))//' (mol kg-1)'
+                   loc_string_header = '% time (yr) / ' //&
+                        & 'mean global surface / ' //&
+                        & 'mean global seafloor'
                 end if
-             CASE (ic_fug_CO2)
-                loc_string = '% time (yr) / ' //&
-                     & 'surface mean (ice-free) '//TRIM(string_carb(ic))//' (atm) / ' //&
-                     & 'surface mean (total area) '//TRIM(string_carb(ic))//' (atm)'
+             CASE (ic_conc_CO2,ic_conc_HCO3,ic_conc_CO3)
+                if (ctrl_save_basic_proxies .AND. ocn_select(io_DIC_13C)) then
+                   loc_string_header = '% time (yr) / ' //&
+                        & 'mean global surface / ' //&
+                        & 'mean global surface d13C'
+                else
+                   loc_string_header = '% time (yr) / ' //&
+                        & 'mean global surface'
+                end if
+             CASE (ic_fug_CO2,ic_RF0)
+                if (ctrl_save_hidden_extra) then
+                   loc_string_header = '% time (yr) / ' //&
+                        & 'mean global surface (ice-free) / ' //&
+                        & 'mean global surface (total area)'
+                else
+                   loc_string_header = '% time (yr) / ' //&
+                        & 'mean global surface'
+                end if
              case default
-                loc_string = '% time (yr) / ' //&
-                     & 'surface mean (ice-free) '//TRIM(string_carb(ic))//' (mol kg-1) / ' //&
-                     & 'surface mean (total area) '//TRIM(string_carb(ic))//' (mol kg-1)'
+                loc_string_header = '% time (yr) / ' //&
+                     & 'mean global surface'
              end SELECT
+             ! print to file
              IF (ctrl_save_advanced_geochemistry) THEN
                 call check_unit(out,__LINE__,__FILE__)
                 OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
                 call check_iostat(ios,__LINE__,__FILE__)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
-                call check_iostat(ios,__LINE__,__FILE__)
-                write(unit=out,fmt=*,iostat=ios) trim(loc_string)
+                write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
+                write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
                 call check_iostat(ios,__LINE__,__FILE__)
                 CLOSE(unit=out,iostat=ios)
                 call check_iostat(ios,__LINE__,__FILE__)
@@ -406,8 +454,8 @@ CONTAINS
                    OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
                    call check_iostat(ios,__LINE__,__FILE__)
                    write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
-                   call check_iostat(ios,__LINE__,__FILE__)
-                   write(unit=out,fmt=*,iostat=ios) trim(loc_string)
+                   write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
+                   write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
                    call check_iostat(ios,__LINE__,__FILE__)
                    CLOSE(unit=out,iostat=ios)
                    call check_iostat(ios,__LINE__,__FILE__)
@@ -424,12 +472,12 @@ CONTAINS
           ! total Fe inventory
           loc_filename=fun_data_timeseries_filename( &
                & loc_t,par_outdir_name,'timeseries','iron_Fe_tot',string_results_ext)
-             loc_string = '% time (yr) / ' //&
-                  & 'global total ' // 'Fe' //' (mol) / ' //&
-                  & 'global mean ' // 'Fe' //' (mol kg-1) / ' //&
-                  & 'surface (ice-free) ' // 'Fe' //' (mol kg-1) / ' //&
-                  & 'benthic' //TRIM(loc_string_Daby)// 'Fe' //' (mol kg-1) / ' //&
-                  & 'surface ' // 'Fe' //' (mol kg-1)'
+          loc_string = '% time (yr) / ' //&
+               & 'global total ' // 'Fe' //' (mol) / ' //&
+               & 'global mean ' // 'Fe' //' (mol kg-1) / ' //&
+               & 'surface (ice-free) ' // 'Fe' //' (mol kg-1) / ' //&
+               & 'benthic' //TRIM(loc_string_Daby)// 'Fe' //' (mol kg-1) / ' //&
+               & 'surface ' // 'Fe' //' (mol kg-1)'
           call check_unit(out,__LINE__,__FILE__)
           OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
           call check_iostat(ios,__LINE__,__FILE__)
@@ -680,24 +728,31 @@ CONTAINS
                   & 'global seafloor'
           end if
           ! print to file
-          call check_unit(out,__LINE__,__FILE__)
-          OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
           SELECT CASE (sed_type(is))
           case (n_itype_min:n_itype_max)
              IF (ctrl_save_basic_proxies) THEN
+                call check_unit(out,__LINE__,__FILE__)
+                OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
+                call check_iostat(ios,__LINE__,__FILE__)
+                CLOSE(unit=out,iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
              end if
           CASE (par_sed_type_bio,par_sed_type_abio,par_sed_type_POM,par_sed_type_CaCO3,par_sed_type_opal,par_sed_type_det, &
                & par_sed_type_scavenged,par_sed_type_age)
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
           end SELECT
-          call check_iostat(ios,__LINE__,__FILE__)
-          CLOSE(unit=out,iostat=ios)
        END DO
     END IF
     ! ---------------------------------------------------------------- !
@@ -722,24 +777,31 @@ CONTAINS
                   & 'global seafloor'
           end if
           ! print to file
-          call check_unit(out,__LINE__,__FILE__)
-          OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
           SELECT CASE (sed_type(is))
           case (n_itype_min:n_itype_max)
              IF (ctrl_save_basic_proxies) THEN
+                call check_unit(out,__LINE__,__FILE__)
+                OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
                 write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
+                call check_iostat(ios,__LINE__,__FILE__)
+                call check_iostat(ios,__LINE__,__FILE__)
+                CLOSE(unit=out,iostat=ios)
              end if
           CASE (par_sed_type_bio,par_sed_type_abio,par_sed_type_POM,par_sed_type_CaCO3,par_sed_type_opal,par_sed_type_det, &
                & par_sed_type_scavenged,par_sed_type_age)
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='replace',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_title)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_units)
              write(unit=out,fmt=*,iostat=ios) trim(loc_string_header)
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
           end SELECT
-          call check_iostat(ios,__LINE__,__FILE__)
-          CLOSE(unit=out,iostat=ios)
        END DO
     END IF
     ! ---------------------------------------------------------------- !
@@ -1687,15 +1749,21 @@ CONTAINS
              loc_sig  = int_ocnatm_sig(ia)/int_t_sig
           END SELECT
           ! write data
-          call check_unit(out,__LINE__,__FILE__)
-          OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
           SELECT CASE (atm_type(ia))
           CASE (0)
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
              WRITE(unit=out,fmt='(f12.3,f12.6)',iostat=ios) &
                   & loc_t, &
                   & loc_sig
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
           CASE (1)
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
              if (ctrl_save_hidden_extra) then
                 WRITE(unit=out,fmt='(f12.3,e20.12,e14.6)',iostat=ios) &
                      & loc_t, &
@@ -1706,8 +1774,14 @@ CONTAINS
                      & loc_t, &
                      & loc_sig
              end if
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
           case (n_itype_min:n_itype_max)
              IF (ctrl_save_basic_proxies) THEN
+                call check_unit(out,__LINE__,__FILE__)
+                OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
                 if (ctrl_save_hidden_extra) then
                    WRITE(unit=out,fmt='(f12.3,e20.12,f14.3)',iostat=ios) &
                         & loc_t, &
@@ -1718,18 +1792,18 @@ CONTAINS
                         & loc_t, &
                         & loc_sig
                 end if
+                call check_iostat(ios,__LINE__,__FILE__)
+                CLOSE(unit=out,iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
              end if
           end select
-          call check_iostat(ios,__LINE__,__FILE__)
-          CLOSE(unit=out,iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
        END DO
     END IF
     ! ---------------------------------------------------------------- !
     ! ocean tracers
     ! ---------------------------------------------------------------- !
     ! NOTE: write data both as the total inventory, and as the equivalent mean concentration
-    ! NOTE: in calcululating deltas, time-integrated tracers do not both need to be divided by int_t_sig (the scaling cancels out ...)
+    ! NOTE: calculating deltas, time-integrated tracers do not both need to be divided by int_t_sig (the scaling cancels out ...)
     IF (ctrl_save_basic_reservoirs) THEN
        DO l=1,n_l_ocn
           io = conv_iselected_io(l)
@@ -1742,11 +1816,16 @@ CONTAINS
           case (n_itype_min:n_itype_max)
              loc_frac = int_ocn_sig(io)/int_t_sig          
              loc_sig      = fun_calc_isotope_delta(int_ocn_sig(ocn_dep(io)),int_ocn_sig(io),loc_standard,.FALSE.,const_nulliso)
-             loc_sig_sur  = fun_calc_isotope_delta(int_ocn_sur_sig(ocn_dep(io)),int_ocn_sur_sig(io),loc_standard,.FALSE.,const_nulliso)
-             loc_sig_opn  = fun_calc_isotope_delta(int_ocn_opn_sig(ocn_dep(io)),int_ocn_opn_sig(io),loc_standard,.FALSE.,const_nulliso)
-             loc_sig_ben  = fun_calc_isotope_delta(int_ocn_ben_sig(ocn_dep(io)),int_ocn_ben_sig(io),loc_standard,.FALSE.,const_nulliso)
-             loc_sig_aby  = fun_calc_isotope_delta(int_ocn_aby_sig(ocn_dep(io)),int_ocn_aby_sig(io),loc_standard,.FALSE.,const_nulliso)
-             loc_sig_shf  = fun_calc_isotope_delta(int_ocn_shf_sig(ocn_dep(io)),int_ocn_shf_sig(io),loc_standard,.FALSE.,const_nulliso)
+             loc_sig_sur  = fun_calc_isotope_delta(int_ocn_sur_sig(ocn_dep(io)),int_ocn_sur_sig(io), &
+                  & loc_standard,.FALSE.,const_nulliso)
+             loc_sig_opn  = fun_calc_isotope_delta(int_ocn_opn_sig(ocn_dep(io)),int_ocn_opn_sig(io), &
+                  & loc_standard,.FALSE.,const_nulliso)
+             loc_sig_ben  = fun_calc_isotope_delta(int_ocn_ben_sig(ocn_dep(io)),int_ocn_ben_sig(io), &
+                  & loc_standard,.FALSE.,const_nulliso)
+             loc_sig_aby  = fun_calc_isotope_delta(int_ocn_aby_sig(ocn_dep(io)),int_ocn_aby_sig(io), &
+                  & loc_standard,.FALSE.,const_nulliso)
+             loc_sig_shf  = fun_calc_isotope_delta(int_ocn_shf_sig(ocn_dep(io)),int_ocn_shf_sig(io), &
+                  & loc_standard,.FALSE.,const_nulliso)
           case default
              If (io == io_T) then
                 loc_sig     = int_ocn_sig(io)/int_t_sig - const_zeroC
@@ -1765,11 +1844,11 @@ CONTAINS
              end If
           END SELECT
           ! write data
-          call check_unit(out,__LINE__,__FILE__)
-          OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
           SELECT CASE (ocn_type(io))
           CASE (0)
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
              if (par_data_save_aby_Dmin > const_real_nullsmall) then
                 if (ctrl_save_hidden_extra) then
                    WRITE(unit=out,fmt='(f12.3,6f12.6)',iostat=ios) &
@@ -1796,36 +1875,14 @@ CONTAINS
                      & loc_sig_sur,                             &
                      & loc_sig_ben
              end if
-          CASE (1)
-             if (par_data_save_aby_Dmin > const_real_nullsmall) then
-                if (ctrl_save_hidden_extra) then
-                   WRITE(unit=out,fmt='(f12.3,e20.12,6e14.6)',iostat=ios) &
-                        & loc_t,                                   &
-                        & loc_ocn_tot_M*loc_sig,                   &
-                        & loc_sig,                                 &
-                        & loc_sig_sur,                             &
-                        & loc_sig_opn,                             &
-                        & loc_sig_ben,                             &
-                        & loc_sig_aby,                             &
-                        & loc_sig_shf
-                else
-                   WRITE(unit=out,fmt='(f12.3,5e14.6)',iostat=ios) &
-                        & loc_t,                                   &
-                        & loc_sig,                                 &
-                        & loc_sig_sur,                             &
-                        & loc_sig_ben,                             &
-                        & loc_sig_aby,                             &
-                        & loc_sig_shf
-                end if
-             else
-                WRITE(unit=out,fmt='(f12.3,3e14.6)',iostat=ios) &
-                     & loc_t,                                   &
-                     & loc_sig,                                 &
-                     & loc_sig_sur,                             &
-                     & loc_sig_ben
-             end if
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
           case (n_itype_min:n_itype_max)
              IF (ctrl_save_basic_proxies) THEN
+                call check_unit(out,__LINE__,__FILE__)
+                OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
                 if (par_data_save_aby_Dmin > const_real_nullsmall) then
                    if (ctrl_save_hidden_extra) then
                       WRITE(unit=out,fmt='(f12.3,e20.12,6f12.6)',iostat=ios) &
@@ -1853,11 +1910,45 @@ CONTAINS
                         & loc_sig_sur,                             &
                         & loc_sig_ben
                 end if
+                call check_iostat(ios,__LINE__,__FILE__)
+                CLOSE(unit=out,iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
              end IF
+          CASE default
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
+             if (par_data_save_aby_Dmin > const_real_nullsmall) then
+                if (ctrl_save_hidden_extra) then
+                   WRITE(unit=out,fmt='(f12.3,e20.12,6e14.6)',iostat=ios) &
+                        & loc_t,                                   &
+                        & loc_ocn_tot_M*loc_sig,                   &
+                        & loc_sig,                                 &
+                        & loc_sig_sur,                             &
+                        & loc_sig_opn,                             &
+                        & loc_sig_ben,                             &
+                        & loc_sig_aby,                             &
+                        & loc_sig_shf
+                else
+                   WRITE(unit=out,fmt='(f12.3,5e14.6)',iostat=ios) &
+                        & loc_t,                                   &
+                        & loc_sig,                                 &
+                        & loc_sig_sur,                             &
+                        & loc_sig_ben,                             &
+                        & loc_sig_aby,                             &
+                        & loc_sig_shf
+                end if
+             else
+                WRITE(unit=out,fmt='(f12.3,3e14.6)',iostat=ios) &
+                     & loc_t,                                   &
+                     & loc_sig,                                 &
+                     & loc_sig_sur,                             &
+                     & loc_sig_ben
+             end if
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
           END SELECT
-          call check_iostat(ios,__LINE__,__FILE__)
-          CLOSE(unit=out,iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
        END DO
     END IF
     ! ---------------------------------------------------------------- !
@@ -1869,7 +1960,7 @@ CONTAINS
        DO l=1,n_l_sed
           is = conv_iselected_is(l)
           loc_filename=fun_data_timeseries_filename( &
-               & dum_t,par_outdir_name,'timeseries','sed_seafloor_'//TRIM(string_sed(is)),string_results_ext &
+               & dum_t,par_outdir_name,'timeseries','sed_'//TRIM(string_sed(is)),string_results_ext &
                & )
           loc_standard = const_standards(ocn_type(io))
           ! calculate values to be written out
@@ -1877,10 +1968,31 @@ CONTAINS
           loc_sig_aby = int_ocnsed_aby_sig(is)/int_t_sig
           loc_sig_shf = int_ocnsed_shf_sig(is)/int_t_sig
           ! write data
-          call check_unit(out,__LINE__,__FILE__)
-          OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
-          IF (ctrl_save_basic_proxies) THEN
+          SELECT CASE (sed_type(is))
+          case (n_itype_min:n_itype_max)
+             IF (ctrl_save_basic_proxies) THEN
+                call check_unit(out,__LINE__,__FILE__)
+                OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
+                if (par_data_save_aby_Dmin > const_real_nullsmall) then
+                   WRITE(unit=out,fmt='(f12.3,3f14.3)',iostat=ios) &
+                        & loc_t, &
+                        & loc_sig_ben, &
+                        & loc_sig_aby, &
+                        & loc_sig_shf
+                else
+                   WRITE(unit=out,fmt='(f12.3,f14.3)',iostat=ios) &
+                        & loc_t, &
+                        & loc_sig_ben
+                end if
+                call check_iostat(ios,__LINE__,__FILE__)
+                CLOSE(unit=out,iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
+             end if
+          case default
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
              if (par_data_save_aby_Dmin > const_real_nullsmall) then
                 WRITE(unit=out,fmt='(f12.3,3f14.3)',iostat=ios) &
                      & loc_t, &
@@ -1892,14 +2004,14 @@ CONTAINS
                      & loc_t, &
                      & loc_sig_ben
              end if
-          end if
-          call check_iostat(ios,__LINE__,__FILE__)
-          CLOSE(unit=out,iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
+          end select
        END DO
     END IF
     ! ---------------------------------------------------------------- !
-    ! ocean surface carbonate chemistry
+    ! ocean carbonate chemistry
     ! ---------------------------------------------------------------- !
     if (ctrl_save_basic_geochemistry) then
        if (ocn_select(io_DIC) .AND. ocn_select(io_ALK)) then
@@ -1913,124 +2025,133 @@ CONTAINS
                   & loc_carbisor(:) &
                   & )
           end IF
-          if (ocn_select(io_DIC_14C)) then
-             call sub_calc_carb_r14C( &
-                  & int_ocn_opn_sig(io_T)/int_t_sig, &
-                  & int_ocn_opn_sig(io_DIC)/int_t_sig, &
-                  & int_ocn_opn_sig(io_DIC_14C)/int_t_sig, &
-                  & int_carb_sur_sig(:)/int_t_sig, &
-                  & loc_carbisor(:) &
-                  & )
-          end IF
-          ! write ocean surface carbonate chemistry data
-          ! NOTE: also write d13C and d14C isotopic properties of the carbonate species (CO2(aq), HCO3-, and CO32-)
-          !       depending on whether either or both of these isotopic tracers have been selected
+          ! write ocean carbonate chemistry data
+          ! NOTE: also write d13C isotopic properties of surface carbonate species (CO2(aq), HCO3-, and CO32-) if selected
           DO ic=1,n_carb
              loc_filename=fun_data_timeseries_filename( &
-                  & dum_t,par_outdir_name,'timeseries','carbchem_seasur_'//TRIM(string_carb(ic)),string_results_ext &
+                  & dum_t,par_outdir_name,'timeseries','carbchem_'//TRIM(string_carb(ic)),string_results_ext &
                   & )
+             ! calculate values to be written out
+             loc_sig_sur = int_carb_sur_sig(ic)/int_t_sig
+             loc_sig_opn = int_carb_opn_sig(ic)/int_t_sig
+!!$             loc_sig_ben = int_carb_ben_sig(ic)/int_t_sig
+!!$             loc_sig_aby = int_carb_aby_sig(ic)/int_t_sig
+!!$             loc_sig_shf = int_carb_shf_sig(ic)/int_t_sig
+             ! write data
              IF (ctrl_save_advanced_geochemistry) THEN
+                call check_unit(out,__LINE__,__FILE__)
+                OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
                 SELECT CASE (ic)
-                CASE (ic_conc_CO2,ic_conc_HCO3,ic_conc_CO3)
-                   if (ctrl_save_advanced_geochemistry .AND. ctrl_save_basic_proxies .AND. ocn_select(io_DIC_14C)) then
-                      loc_sig_opn = int_carb_opn_sig(ic)/int_t_sig
-                      loc_sig_sur = int_carb_sur_sig(ic)/int_t_sig
-                      call check_unit(out,__LINE__,__FILE__)
-                      OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
-                      call check_iostat(ios,__LINE__,__FILE__)
-                      WRITE(unit=out,fmt='(f12.3,e15.7,2f12.3,e15.7)',iostat=ios) &
-                           & loc_t, &
-                           & loc_sig_opn, &
-                           & fun_calc_isotope_delta&
-                           & (loc_sig_opn,loc_carbisor(ic - 1)*loc_sig_opn,const_standards(11),.FALSE.,const_nulliso), &
-                           & fun_calc_isotope_delta &
-                           & (loc_sig_opn,loc_carbisor(ic + 3)*loc_sig_opn,const_standards(12),.FALSE.,const_nulliso), &
-                           & loc_sig_sur
-                      call check_iostat(ios,__LINE__,__FILE__)
-                      CLOSE(unit=out,iostat=ios)
-                      call check_iostat(ios,__LINE__,__FILE__)
-                   elseif (ctrl_save_advanced_geochemistry .AND. ctrl_save_basic_proxies .AND. ocn_select(io_DIC_13C)) then
-                      loc_sig_sur = int_carb_sur_sig(ic)/int_t_sig
-                      loc_sig_opn = int_carb_opn_sig(ic)/int_t_sig
-                      call check_unit(out,__LINE__,__FILE__)
-                      OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
-                      WRITE(unit=out,fmt='(f12.3,e15.7,f12.3,e15.7)',iostat=ios) &
-                           & loc_t, &
-                           & loc_sig_opn, &
-                           & fun_calc_isotope_delta &
-                           & (loc_sig_opn,loc_carbisor(ic - 1)*loc_sig_opn,const_standards(11),.FALSE.,const_nulliso), &
-                           & loc_sig_sur
-                      call check_iostat(ios,__LINE__,__FILE__)
-                      CLOSE(unit=out,iostat=ios)
-                      call check_iostat(ios,__LINE__,__FILE__)
+                CASE (ic_pHsws,ic_ohm_cal,ic_ohm_arg)
+                   if (par_data_save_aby_Dmin > const_real_nullsmall) then
+                      if (ctrl_save_hidden_extra) then
+                         WRITE(unit=out,fmt='(f12.3,2f12.6)',iostat=ios) &
+                              & loc_t,                                   &
+                              & loc_sig_sur,                             &
+                              & loc_sig_opn
+!!$                         WRITE(unit=out,fmt='(f12.3,5f12.6)',iostat=ios) &
+!!$                              & loc_t,                                   &
+!!$                              & loc_sig_sur,                             &
+!!$                              & loc_sig_opn,                             &
+!!$                              & loc_sig_ben,                             &
+!!$                              & loc_sig_aby,                             &
+!!$                              & loc_sig_shf
+                      else
+                         WRITE(unit=out,fmt='(f12.3,f12.6)',iostat=ios) &
+                              & loc_t,                                   &
+                              & loc_sig_sur
+!!$                         WRITE(unit=out,fmt='(f12.3,4f12.6)',iostat=ios) &
+!!$                              & loc_t,                                   &
+!!$                              & loc_sig_sur,                             &
+!!$                              & loc_sig_ben,                             &
+!!$                              & loc_sig_aby,                             &
+!!$                              & loc_sig_shf
+                      end if
                    else
-                      loc_sig_opn = int_carb_opn_sig(ic)/int_t_sig
-                      loc_sig_sur = int_carb_sur_sig(ic)/int_t_sig
-                      call check_unit(out,__LINE__,__FILE__)
-                      OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
-                      call check_iostat(ios,__LINE__,__FILE__)
-                      WRITE(unit=out,fmt='(f12.3,2e15.7)',iostat=ios) &
-                           & loc_t, &
-                           & loc_sig_opn, &
-                           & loc_sig_sur
-                      call check_iostat(ios,__LINE__,__FILE__)
-                      CLOSE(unit=out,iostat=ios)
-                      call check_iostat(ios,__LINE__,__FILE__)
+                      WRITE(unit=out,fmt='(f12.3,2f12.6)',iostat=ios) &
+                           & loc_t,                                   &
+                           & loc_sig_sur,                             &
+                           & loc_sig_ben
                    end if
-                CASE (ic_pH_n)
-                   loc_sig_opn = int_carb_opn_sig(ic)/int_t_sig
-                   loc_sig_sur = int_carb_sur_sig(ic)/int_t_sig
-                   call check_unit(out,__LINE__,__FILE__)
-                   OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
-                   call check_iostat(ios,__LINE__,__FILE__)
-                   WRITE(unit=out,fmt='(f12.3,2f10.3)',iostat=ios) &
-                        & loc_t, &
-                        & loc_sig_opn, &
+                CASE (ic_conc_CO2,ic_conc_HCO3,ic_conc_CO3)
+                   if (ctrl_save_basic_proxies .AND. ocn_select(io_DIC_13C)) then
+                      WRITE(unit=out,fmt='(f12.3,2f12.6)',iostat=ios) &
+                           & loc_t,                                   &
+                           & loc_sig_sur,                              &
+                           & fun_calc_isotope_delta &
+                           & (loc_sig_sur,loc_carbisor(ic - 1)*loc_sig_sur,const_standards(11),.FALSE.,const_nulliso)
+                   else
+                      WRITE(unit=out,fmt='(f12.3,f12.6)',iostat=ios) &
+                           & loc_t,                                   &
+                           & loc_sig_sur
+                   end if
+                CASE default
+                   WRITE(unit=out,fmt='(f12.3,f12.6)',iostat=ios) &
+                        & loc_t,                                   &
                         & loc_sig_sur
-                   call check_iostat(ios,__LINE__,__FILE__)
-                   CLOSE(unit=out,iostat=ios)
-                   call check_iostat(ios,__LINE__,__FILE__)          
-                CASE (ic_err)
-                   loc_sig_opn = int_carb_opn_sig(ic)/dum_dtyr
-                   loc_sig_sur = int_carb_sur_sig(ic)/dum_dtyr
-                   call check_unit(out,__LINE__,__FILE__)
-                   OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
-                   call check_iostat(ios,__LINE__,__FILE__)
-                   WRITE(unit=out,fmt='(f12.3,2f10.3)',iostat=ios) &
-                        & loc_t, &
-                        & loc_sig_opn, &
-                        & loc_sig_sur
-                   call check_iostat(ios,__LINE__,__FILE__)
-                   CLOSE(unit=out,iostat=ios)
-                   call check_iostat(ios,__LINE__,__FILE__)                   
-                case default
-                   loc_sig_opn = int_carb_opn_sig(ic)/int_t_sig
-                   loc_sig_sur = int_carb_sur_sig(ic)/int_t_sig
-                   call check_unit(out,__LINE__,__FILE__)
-                   OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
-                   call check_iostat(ios,__LINE__,__FILE__)
-                   WRITE(unit=out,fmt='(f12.3,2e15.7)',iostat=ios) &
-                        & loc_t, &
-                        & loc_sig_opn, &
-                        & loc_sig_sur
-                   call check_iostat(ios,__LINE__,__FILE__)
-                   CLOSE(unit=out,iostat=ios)
-                   call check_iostat(ios,__LINE__,__FILE__)
                 end SELECT
+                call check_iostat(ios,__LINE__,__FILE__)
+                CLOSE(unit=out,iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)                
              else
                 SELECT CASE (ic)
-                CASE (ic_conc_CO2,ic_conc_HCO3,ic_conc_CO3,ic_pHsws,ic_ohm_cal,ic_ohm_arg,ic_RF0)
-                   loc_sig_opn = int_carb_opn_sig(ic)/int_t_sig
-                   loc_sig_sur = int_carb_sur_sig(ic)/int_t_sig
+                CASE (ic_pHsws,ic_conc_CO2,ic_conc_CO3,ic_conc_HCO3,ic_ohm_cal,ic_ohm_arg,ic_RF0)
                    call check_unit(out,__LINE__,__FILE__)
                    OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
                    call check_iostat(ios,__LINE__,__FILE__)
-                   WRITE(unit=out,fmt='(f12.3,2e15.7)',iostat=ios) &
-                        & loc_t, &
-                        & loc_sig_opn, &
-                        & loc_sig_sur
+                   SELECT CASE (ic)
+                   CASE (ic_pHsws,ic_ohm_cal,ic_ohm_arg)
+                      if (par_data_save_aby_Dmin > const_real_nullsmall) then
+                         if (ctrl_save_hidden_extra) then
+                         WRITE(unit=out,fmt='(f12.3,2f12.6)',iostat=ios) &
+                              & loc_t,                                   &
+                              & loc_sig_sur,                             &
+                              & loc_sig_opn
+!!$                         WRITE(unit=out,fmt='(f12.3,5f12.6)',iostat=ios) &
+!!$                              & loc_t,                                   &
+!!$                              & loc_sig_sur,                             &
+!!$                              & loc_sig_opn,                             &
+!!$                              & loc_sig_ben,                             &
+!!$                              & loc_sig_aby,                             &
+!!$                              & loc_sig_shf
+                      else
+                         WRITE(unit=out,fmt='(f12.3,f12.6)',iostat=ios) &
+                              & loc_t,                                   &
+                              & loc_sig_sur
+!!$                         WRITE(unit=out,fmt='(f12.3,4f12.6)',iostat=ios) &
+!!$                              & loc_t,                                   &
+!!$                              & loc_sig_sur,                             &
+!!$                              & loc_sig_ben,                             &
+!!$                              & loc_sig_aby,                             &
+!!$                              & loc_sig_shf
+                         end if
+                      else
+                         WRITE(unit=out,fmt='(f12.3,2f12.6)',iostat=ios) &
+                              & loc_t,                                   &
+                              & loc_sig_sur,                             &
+                              & loc_sig_ben
+                      end if
+                   CASE (ic_conc_CO2,ic_conc_HCO3,ic_conc_CO3)
+                      if (ctrl_save_basic_proxies .AND. ocn_select(io_DIC_13C)) then
+                         WRITE(unit=out,fmt='(f12.3,2f12.6)',iostat=ios) &
+                              & loc_t,                                   &
+                              & loc_sig_sur,                              &
+                              & fun_calc_isotope_delta &
+                              & (loc_sig_sur,loc_carbisor(ic - 1)*loc_sig_sur,const_standards(11),.FALSE.,const_nulliso)
+                      else
+                         WRITE(unit=out,fmt='(f12.3,f12.6)',iostat=ios) &
+                              & loc_t,                                   &
+                              & loc_sig_sur
+                      end if
+                   CASE (ic_fug_CO2,ic_RF0)
+                      WRITE(unit=out,fmt='(f12.3,f12.6)',iostat=ios) &
+                           & loc_t,                                   &
+                           & loc_sig_sur
+                   end SELECT
                    call check_iostat(ios,__LINE__,__FILE__)
                    CLOSE(unit=out,iostat=ios)
+                   call check_iostat(ios,__LINE__,__FILE__)
                 end SELECT
              end if
           END DO
@@ -2386,9 +2507,12 @@ CONTAINS
           ! calculate values to be written out
           SELECT CASE (sed_type(is))
           case (n_itype_min:n_itype_max)
-             loc_sig_ben  = fun_calc_isotope_delta(int_focnsed_ben_sig(sed_dep(is)),int_focnsed_ben_sig(is),loc_standard,.FALSE.,const_nulliso)
-             loc_sig_aby  = fun_calc_isotope_delta(int_focnsed_aby_sig(sed_dep(is)),int_focnsed_aby_sig(is),loc_standard,.FALSE.,const_nulliso)
-             loc_sig_shf  = fun_calc_isotope_delta(int_focnsed_shf_sig(sed_dep(is)),int_focnsed_shf_sig(is),loc_standard,.FALSE.,const_nulliso)
+             loc_sig_ben  = fun_calc_isotope_delta(int_focnsed_ben_sig(sed_dep(is)),int_focnsed_ben_sig(is), &
+                  & loc_standard,.FALSE.,const_nulliso)
+             loc_sig_aby  = fun_calc_isotope_delta(int_focnsed_aby_sig(sed_dep(is)),int_focnsed_aby_sig(is), &
+                  & loc_standard,.FALSE.,const_nulliso)
+             loc_sig_shf  = fun_calc_isotope_delta(int_focnsed_shf_sig(sed_dep(is)),int_focnsed_shf_sig(is), &
+                  & loc_standard,.FALSE.,const_nulliso)
           CASE (par_sed_type_bio,par_sed_type_abio,par_sed_type_POM,par_sed_type_CaCO3,par_sed_type_opal,par_sed_type_det, &
                & par_sed_type_scavenged,par_sed_type_age)
              loc_sig_ben = int_focnsed_ben_sig(is)/int_t_sig
@@ -2396,12 +2520,12 @@ CONTAINS
              loc_sig_shf = int_focnsed_shf_sig(is)/int_t_sig
           END SELECT
           ! write data
-          call check_unit(out,__LINE__,__FILE__)
-          OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
           SELECT CASE (sed_type(is))
           case (n_itype_min:n_itype_max)
              IF (ctrl_save_basic_proxies) THEN
+                call check_unit(out,__LINE__,__FILE__)
+                OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
                 if (par_data_save_aby_Dmin > const_real_nullsmall) then
                    WRITE(unit=out,fmt='(f12.3,3f12.6)',iostat=ios) &
                         & loc_t, &
@@ -2413,9 +2537,15 @@ CONTAINS
                         & loc_t, &
                         & loc_sig_ben
                 end if
+                call check_iostat(ios,__LINE__,__FILE__)
+                CLOSE(unit=out,iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
              end if
           CASE (par_sed_type_bio,par_sed_type_abio,par_sed_type_POM,par_sed_type_CaCO3,par_sed_type_opal,par_sed_type_det, &
                & par_sed_type_scavenged,par_sed_type_age)
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
              if (par_data_save_aby_Dmin > const_real_nullsmall) then
                 WRITE(unit=out,fmt='(f12.3,3e14.6)',iostat=ios) &
                      & loc_t, &
@@ -2427,10 +2557,10 @@ CONTAINS
                      & loc_t, &
                      & loc_sig_ben
              end if
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
           end select
-          call check_iostat(ios,__LINE__,__FILE__)
-          CLOSE(unit=out,iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
        END DO
     END IF
     ! ---------------------------------------------------------------- !
@@ -2448,37 +2578,24 @@ CONTAINS
           loc_standard = const_standards(ocn_type(io))
           ! calculate values to be written out
           SELECT CASE (ocn_type(io))
-          case (n_itype_min:n_itype_max)
-             loc_sig_ben  = fun_calc_isotope_delta(int_fsedocn_ben_sig(ocn_dep(io)),int_fsedocn_ben_sig(io),loc_standard,.FALSE.,const_nulliso)
-             loc_sig_aby  = fun_calc_isotope_delta(int_fsedocn_aby_sig(ocn_dep(io)),int_fsedocn_aby_sig(io),loc_standard,.FALSE.,const_nulliso)
-             loc_sig_shf  = fun_calc_isotope_delta(int_fsedocn_shf_sig(ocn_dep(io)),int_fsedocn_shf_sig(io),loc_standard,.FALSE.,const_nulliso)
-          CASE (par_sed_type_bio,par_sed_type_abio,par_sed_type_POM,par_sed_type_CaCO3,par_sed_type_opal,par_sed_type_det, &
-               & par_sed_type_scavenged,par_sed_type_age)
+          CASE (1)
              loc_sig_ben = int_fsedocn_ben_sig(io)/int_t_sig
              loc_sig_aby = int_fsedocn_aby_sig(io)/int_t_sig
              loc_sig_shf = int_fsedocn_shf_sig(io)/int_t_sig
+          case (n_itype_min:n_itype_max)
+             loc_sig_ben  = fun_calc_isotope_delta(int_fsedocn_ben_sig(ocn_dep(io)),int_fsedocn_ben_sig(io), &
+                  & loc_standard,.FALSE.,const_nulliso)
+             loc_sig_aby  = fun_calc_isotope_delta(int_fsedocn_aby_sig(ocn_dep(io)),int_fsedocn_aby_sig(io), &
+                  & loc_standard,.FALSE.,const_nulliso)
+             loc_sig_shf  = fun_calc_isotope_delta(int_fsedocn_shf_sig(ocn_dep(io)),int_fsedocn_shf_sig(io), &
+                  & loc_standard,.FALSE.,const_nulliso)
           END SELECT
           ! write data
-          call check_unit(out,__LINE__,__FILE__)
-          OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
           SELECT CASE (ocn_type(io))
-          case (n_itype_min:n_itype_max)
-             IF (ctrl_save_basic_proxies) THEN
-                if (par_data_save_aby_Dmin > const_real_nullsmall) then
-                   WRITE(unit=out,fmt='(f12.3,3f12.6)',iostat=ios) &
-                        & loc_t, &
-                        & loc_sig_ben, &
-                        & loc_sig_aby, &
-                        & loc_sig_shf
-                else
-                   WRITE(unit=out,fmt='(f12.3,f12.6)',iostat=ios) &
-                        & loc_t, &
-                        & loc_sig_ben
-                end if
-             end if
-          CASE (par_sed_type_bio,par_sed_type_abio,par_sed_type_POM,par_sed_type_CaCO3,par_sed_type_opal,par_sed_type_det, &
-               & par_sed_type_scavenged,par_sed_type_age)
+          CASE (1)
+             call check_unit(out,__LINE__,__FILE__)
+             OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
              if (par_data_save_aby_Dmin > const_real_nullsmall) then
                 WRITE(unit=out,fmt='(f12.3,3e14.6)',iostat=ios) &
                      & loc_t, &
@@ -2490,10 +2607,30 @@ CONTAINS
                      & loc_t, &
                      & loc_sig_ben
              end if
+             call check_iostat(ios,__LINE__,__FILE__)
+             CLOSE(unit=out,iostat=ios)
+             call check_iostat(ios,__LINE__,__FILE__)
+          case (n_itype_min:n_itype_max)
+             IF (ctrl_save_basic_proxies) THEN
+                call check_unit(out,__LINE__,__FILE__)
+                OPEN(unit=out,file=loc_filename,action='write',status='old',position='append',iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
+                if (par_data_save_aby_Dmin > const_real_nullsmall) then
+                   WRITE(unit=out,fmt='(f12.3,3f12.6)',iostat=ios) &
+                        & loc_t, &
+                        & loc_sig_ben, &
+                        & loc_sig_aby, &
+                        & loc_sig_shf
+                else
+                   WRITE(unit=out,fmt='(f12.3,f12.6)',iostat=ios) &
+                        & loc_t, &
+                        & loc_sig_ben
+                end if
+                call check_iostat(ios,__LINE__,__FILE__)
+                CLOSE(unit=out,iostat=ios)
+                call check_iostat(ios,__LINE__,__FILE__)
+             end if
           end select
-          call check_iostat(ios,__LINE__,__FILE__)
-          CLOSE(unit=out,iostat=ios)
-          call check_iostat(ios,__LINE__,__FILE__)
        END DO
     END IF
     ! ---------------------------------------------------------------- !
